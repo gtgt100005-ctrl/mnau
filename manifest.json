@@ -1,0 +1,21 @@
+{
+  "name": "مالي — إدارة المال والثروة",
+  "short_name": "مالي",
+  "description": "نظام مالي شخصي احترافي بالوضع الداكن مع تتبع ذكي للحدود والديون والثروة",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

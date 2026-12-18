@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="مالي" />
+  <title>مالي — إدارة المال والثروة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Arabic"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', '"IBM Plex Sans Arabic"', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#09090b',
+              900: '#101014',
+              850: '#15151a',
+              800: '#1c1c22',
+              700: '#27272f',
+              600: '#3a3a45',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+      overscroll-behavior-y: none;
+    }
+    .num {
+      font-family: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .hairline { border: 1px solid #222228; }
+    .hairline-b { border-bottom: 1px solid #1e1e24; }
+    .hairline-t { border-top: 1px solid #1e1e24; }
+    .hairline-l { border-left: 1px solid #1e1e24; }
+    .surface { background-color: #101014; }
+    .surface-elev { background-color: #16161b; }
+    .progress-bar { transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.2s ease-out; }
+    .nav-active {
+      background-color: #19191f;
+      color: #f4f4f5 !important;
+      border: 1px solid #2a2a33;
+    }
+    .nav-idle {
+      border: 1px solid transparent;
+    }
+    input, select, textarea {
+      color-scheme: dark;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272f; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3a3a45; }
+  </style>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+</head>
+<body class="min-h-screen bg-[#09090b] text-zinc-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <div class="flex min-h-screen">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden md:flex md:flex-col md:w-60 fixed inset-y-0 right-0 z-30 bg-[#0c0c0f] hairline-l">
+      <div class="px-5 h-16 flex items-center justify-between hairline-b">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-md bg-zinc-100 text-zinc-950 flex items-center justify-center font-bold text-sm">
+            م
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span class="font-semibold text-[15px] tracking-tight text-zinc-100">مالي</span>
+            <span class="text-[10px] font-mono text-zinc-500 uppercase">v2.0</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+        <div class="px-3 pt-2 pb-1 text-[10px] font-medium text-zinc-600 uppercase tracking-wider">التحليل</div>
+        <button data-tab="dashboard" class="nav-btn nav-idle w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/70 transition-colors">
+          <i data-lucide="layout-grid" class="w-4 h-4 shrink-0"></i>
+          <span>النظرة العامة</span>
+        </button>
+        <button data-tab="transactions" class="nav-btn nav-idle w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/70 transition-colors">
+          <i data-lucide="list-filter" class="w-4 h-4 shrink-0"></i>
+          <span>السجل والعمليات</span>
+        </button>
+        <button data-tab="budget" class="nav-btn nav-idle w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/70 transition-colors">
+          <i data-lucide="layers" class="w-4 h-4 shrink-0"></i>
+          <span>الأظرف وحدود الصرف</span>
+        </button>
+
+        <div class="px-3 pt-4 pb-1 text-[10px] font-medium text-zinc-600 uppercase tracking-wider">الالتزامات والثروة</div>
+        <button data-tab="debts" class="nav-btn nav-idle w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/70 transition-colors">
+          <i data-lucide="arrow-down-up" class="w-4 h-4 shrink-0"></i>
+          <span>الديون والأقساط</span>
+        </button>
+        <button data-tab="wealth" class="nav-btn nav-idle w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/70 transition-colors">
+          <i data-lucide="landmark" class="w-4 h-4 shrink-0"></i>
+          <span>الثروة والأهداف</span>
+        </button>
+
+        <div class="px-3 pt-4 pb-1 text-[10px] font-medium text-zinc-600 uppercase tracking-wider">الذكاء والإعدادات</div>
+        <button data-tab="ai" class="nav-btn nav-idle w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/70 transition-colors">
+          <i data-lucide="terminal" class="w-4 h-4 shrink-0"></i>
+          <span>المستشار والتقرير</span>
+        </button>
+        <button data-tab="settings" class="nav-btn nav-idle w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/70 transition-colors">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0"></i>
+          <span>الإعدادات والنسخ</span>
+        </button>
+      </nav>
+
+      <div class="p-3 hairline-t space-y-2">
+        <button id="quickAddDesktop" class="w-full h-9 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-950 text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>عملية جديدة</span>
+        </button>
+        <div class="flex items-center justify-center gap-1.5 text-[11px] text-zinc-600">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>تخزين محلي آمن</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 md:mr-60 flex flex-col min-w-0">
+      <header class="sticky top-0 z-20 h-16 px-4 md:px-6 bg-[#09090b]/90 backdrop-blur-md hairline-b flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="md:hidden w-7 h-7 rounded-md bg-zinc-100 text-zinc-950 flex items-center justify-center font-bold text-sm shrink-0">م</div>
+          <h1 id="pageTitle" class="text-[15px] md:text-base font-semibold text-zinc-100 truncate">النظرة العامة</h1>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <select id="monthSelector" aria-label="اختر الشهر" class="h-8 text-xs font-mono bg-[#121216] hairline rounded-lg px-2.5 text-zinc-200 outline-none focus:border-zinc-500 cursor-pointer"></select>
+          <button id="quickAddHeader" class="hidden sm:flex md:hidden items-center gap-1.5 h-8 px-3 rounded-lg bg-zinc-100 text-zinc-950 text-xs font-semibold">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>إضافة</span>
+          </button>
+        </div>
+      </header>
+
+      <div id="topBannerArea" class="px-4 md:px-6 pt-4 max-w-6xl w-full mx-auto space-y-2"></div>
+
+      <main id="mainContent" class="flex-1 p-4 md:p-6 pb-24 md:pb-10 max-w-6xl w-full mx-auto space-y-5"></main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav id="mobileNav" class="md:hidden fixed bottom-0 inset-x-0 z-30 h-16 bg-[#0c0c0f]/95 backdrop-blur-md hairline-t flex items-center justify-around px-1">
+    <button data-tab="dashboard" class="mob-nav-btn flex flex-col items-center gap-1 px-2.5 py-1 text-[10px] font-medium text-zinc-500">
+      <i data-lucide="layout-grid" class="w-[18px] h-[18px]"></i>
+      <span>الرئيسية</span>
+    </button>
+    <button data-tab="transactions" class="mob-nav-btn flex flex-col items-center gap-1 px-2.5 py-1 text-[10px] font-medium text-zinc-500">
+      <i data-lucide="list-filter" class="w-[18px] h-[18px]"></i>
+      <span>السجل</span>
+    </button>
+    <button id="quickAddMobile" aria-label="إضافة عملية" class="flex items-center justify-center w-10 h-10 rounded-lg bg-zinc-100 text-zinc-950 active:scale-95 transition-transform">
+      <i data-lucide="plus" class="w-5 h-5"></i>
+    </button>
+    <button data-tab="budget" class="mob-nav-btn flex flex-col items-center gap-1 px-2.5 py-1 text-[10px] font-medium text-zinc-500">
+      <i data-lucide="layers" class="w-[18px] h-[18px]"></i>
+      <span>الأظرف</span>
+    </button>
+    <button data-tab="more" class="mob-nav-btn flex flex-col items-center gap-1 px-2.5 py-1 text-[10px] font-medium text-zinc-500">
+      <i data-lucide="menu" class="w-[18px] h-[18px]"></i>
+      <span>المزيد</span>
+    </button>
+  </nav>
+
+  <!-- Mobile More Drawer -->
+  <div id="moreDrawer" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="w-full md:max-w-md bg-[#111115] hairline rounded-t-2xl md:rounded-xl p-5 space-y-4 animate-fade">
+      <div class="flex items-center justify-between pb-3 hairline-b">
+        <h3 class="font-semibold text-sm text-zinc-100">الأقسام الأخرى</h3>
+        <button id="closeMoreDrawer" class="p-1.5 rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button data-drawer-tab="debts" class="p-3.5 rounded-lg bg-[#18181e] hairline hover:border-zinc-600 flex items-center gap-2.5 text-[13px] font-medium text-zinc-200">
+          <i data-lucide="arrow-down-up" class="w-4 h-4 text-zinc-400"></i>
+          <span>الديون والأقساط</span>
+        </button>
+        <button data-drawer-tab="wealth" class="p-3.5 rounded-lg bg-[#18181e] hairline hover:border-zinc-600 flex items-center gap-2.5 text-[13px] font-medium text-zinc-200">
+          <i data-lucide="landmark" class="w-4 h-4 text-zinc-400"></i>
+          <span>الثروة والأهداف</span>
+        </button>
+        <button data-drawer-tab="ai" class="p-3.5 rounded-lg bg-[#18181e] hairline hover:border-zinc-600 flex items-center gap-2.5 text-[13px] font-medium text-zinc-200">
+          <i data-lucide="terminal" class="w-4 h-4 text-zinc-400"></i>
+          <span>المستشار والتقرير</span>
+        </button>
+        <button data-drawer-tab="settings" class="p-3.5 rounded-lg bg-[#18181e] hairline hover:border-zinc-600 flex items-center gap-2.5 text-[13px] font-medium text-zinc-200">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-zinc-400"></i>
+          <span>الإعدادات والنسخ</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Modal -->
+  <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
+    <div id="modalBox" class="w-full md:max-w-lg bg-[#111115] hairline rounded-t-2xl md:rounded-xl max-h-[90vh] overflow-y-auto p-5 animate-fade">
+      <div class="flex items-center justify-between pb-3 mb-4 hairline-b">
+        <h3 id="modalTitle" class="font-semibold text-[15px] text-zinc-100"></h3>
+        <button id="closeModalBtn" class="p-1.5 rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Side AI Assistant Button -->
+  <button id="openAiDrawerBtn" aria-label="المساعد المالي الذكي" class="fixed bottom-20 md:bottom-6 left-4 md:left-6 z-30 h-10 px-3.5 rounded-full bg-[#16161b] hairline hover:border-emerald-600 text-zinc-100 text-xs font-medium flex items-center gap-2 shadow-xl transition-colors">
+    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+    <span>المساعد الذكي</span>
+  </button>
+
+  <!-- Side AI Assistant Drawer -->
+  <div id="aiDrawerOverlay" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex justify-start">
+    <div class="w-full max-w-sm h-full bg-[#0e0e12] hairline-l flex flex-col animate-fade">
+      <div class="px-4 h-14 hairline-b flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500" id="aiDrawerDot"></span>
+          <div>
+            <div class="text-sm font-semibold text-zinc-100 leading-none">المساعد المالي الجانبي</div>
+            <div class="text-[10px] text-zinc-500 mt-0.5" id="aiDrawerMode">محرك ذكي محلي + Gemini API</div>
+          </div>
+        </div>
+        <button id="closeAiDrawerBtn" class="p-1.5 rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="aiDrawerMsgs" class="flex-1 p-3.5 space-y-2.5 overflow-y-auto text-xs leading-relaxed"></div>
+      <div class="px-3 py-2 hairline-t flex flex-wrap gap-1.5">
+        <button data-drawer-q="هل وصلت للحد الأقصى؟" class="px-2.5 py-1 rounded bg-[#16161b] hairline hover:border-zinc-600 text-[11px] text-zinc-300">هل وصلت للحد؟</button>
+        <button data-drawer-q="ملخص الأسبوع" class="px-2.5 py-1 rounded bg-[#16161b] hairline hover:border-zinc-600 text-[11px] text-zinc-300">ملخص الأسبوع</button>
+        <button data-drawer-q="تحليل ديوني" class="px-2.5 py-1 rounded bg-[#16161b] hairline hover:border-zinc-600 text-[11px] text-zinc-300">ديوني</button>
+        <button data-drawer-q="أين يذهب مالي؟" class="px-2.5 py-1 rounded bg-[#16161b] hairline hover:border-zinc-600 text-[11px] text-zinc-300">أعلى صرف</button>
+      </div>
+      <form id="aiDrawerForm" class="p-3 hairline-t flex gap-2 shrink-0">
+        <input id="aiDrawerInput" type="text" placeholder="اسأل: هل أشتري 300؟ كم باقي؟" class="flex-1 h-9 px-3 rounded-lg bg-[#16161b] hairline text-xs text-zinc-100 placeholder:text-zinc-500 outline-none focus:border-zinc-500" />
+        <button type="submit" id="aiDrawerSend" class="h-9 px-3.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-950 text-xs font-semibold shrink-0">إرسال</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-lg text-xs font-medium hairline bg-[#18181e] text-zinc-100 shadow-2xl"></div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & SMART KEYWORD CATEGORIZER
+    // =========================================================================
+    const STORAGE_KEY = 'maali_finance_os_v1';
+
+    function getCurrentMonthStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function offsetDateStr(daysOffset) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysOffset);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function smartGuessCategory(title) {
+      const t = (title || '').toLowerCase();
+      if (/راتب|مرتب|معاش/.test(t)) return { type: 'income', categoryId: 'inc_salary' };
+      if (/عمل حر|مشروع|بيع|ربح|مكافأة|دخل|عمولة/.test(t)) return { type: 'income', categoryId: 'inc_side' };
+      if (/بقالة|سوبرماركت|خبز|لحم|خضار|طعام|أكل|فطور|مواد غذائية|دجاج|حليب/.test(t)) return { type: 'expense', categoryId: 'cat_food' };
+      if (/إيجار|ايجار|كهرباء|ماء|مياه|إنترنت|انترنت|نت|فاتورة|هاتف|رصيد/.test(t)) return { type: 'expense', categoryId: 'cat_bills' };
+      if (/بنزين|وقود|سيارة|مواصلات|تاكسي|زيت|صيانة/.test(t)) return { type: 'expense', categoryId: 'cat_transport' };
+      if (/دواء|صيدلية|طبيب|علاج|تحليل|مستشفى|صحة/.test(t)) return { type: 'expense', categoryId: 'cat_health' };
+      if (/مطعم|قهوة|كافيه|عشاء|غداء|شاورما|بيتزا/.test(t)) return { type: 'expense', categoryId: 'cat_dining' };
+      if (/ملابس|حذاء|عطر|سوق|شراء|جهاز|هاتف|شخصية/.test(t)) return { type: 'expense', categoryId: 'cat_shopping' };
+      if (/ترفيه|اشتراك|نتفلكس|لعبة|سفر|رحلة/.test(t)) return { type: 'expense', categoryId: 'cat_fun' };
+      if (/ادخار|توفير|طوارئ|ذهب|استثمار/.test(t)) return { type: 'expense', categoryId: 'cat_saving' };
+      if (/دين|قسط|سلفة|سداد/.test(t)) return { type: 'expense', categoryId: 'cat_debtpay' };
+      return { type: 'expense', categoryId: state.categories[0]?.id || 'cat_food' };
+    }
+
+    const DEFAULT_CATEGORIES = [
+      { id: 'cat_food', name: 'طعام وبقالة', group: 'needs', limit: 1200, color: '#10b981' },
+      { id: 'cat_bills', name: 'فواتير وسكن وإنترنت', group: 'needs', limit: 900, color: '#3b82f6' },
+      { id: 'cat_transport', name: 'وقود ومواصلات', group: 'needs', limit: 450, color: '#6366f1' },
+      { id: 'cat_health', name: 'صحة وأدوية', group: 'needs', limit: 300, color: '#14b8a6' },
+      { id: 'cat_dining', name: 'مطاعم ومقاهي', group: 'wants', limit: 400, color: '#eab308' },
+      { id: 'cat_shopping', name: 'ملابس ومشتريات شخصية', group: 'wants', limit: 350, color: '#ec4899' },
+      { id: 'cat_fun', name: 'ترفيه واشتراكات', group: 'wants', limit: 200, color: '#a855f7' },
+      { id: 'cat_saving', name: 'ادخار واستثمار', group: 'savings', limit: 800, color: '#22c55e' },
+      { id: 'cat_debtpay', name: 'سداد ديون وأقساط', group: 'savings', limit: 500, color: '#ef4444' }
+    ];
+
+    function buildSampleState() {
+      const curMonth = getCurrentMonthStr();
+      return {
+        isSampleData: true,
+        settings: {
+          currency: 'د.ل',
+          userName: 'مستخدم مالي',
+          monthlyLimit: 4000,
+          ruleNeeds: 50,
+          ruleWants: 30,
+          ruleSavings: 20,
+          theme: 'dark',
+          aiProvider: 'gemini',
+          aiModel: 'gemini-3.5-flash-lite',
+          aiApiKey: '',
+          openaiBaseUrl: 'https://api.openai.com/v1',
+          lastReportDate: null,
+          reportDay: 5
+        },
+        categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+        transactions: [
+          { id: uid('tx'), type: 'income', amount: 4500, categoryId: 'inc_salary', title: 'الراتب الشهري الأساسي', date: `${curMonth}-01`, note: 'راتب الشهر' },
+          { id: uid('tx'), type: 'income', amount: 850, categoryId: 'inc_side', title: 'عمل حر / دخل إضافي', date: offsetDateStr(-6), note: 'مشروع جانبي' },
+          { id: uid('tx'), type: 'expense', amount: 650, categoryId: 'cat_bills', title: 'إيجار وفاتورة كهرباء وإنترنت', date: `${curMonth}-02`, note: 'التزامات شهرية' },
+          { id: uid('tx'), type: 'expense', amount: 420, categoryId: 'cat_food', title: 'مشتريات السوبرماركت الأسبوعية', date: offsetDateStr(-10), note: 'مواد غذائية' },
+          { id: uid('tx'), type: 'expense', amount: 180, categoryId: 'cat_transport', title: 'تعبئة وقود وصيانة خفيفة', date: offsetDateStr(-8), note: '' },
+          { id: uid('tx'), type: 'expense', amount: 310, categoryId: 'cat_food', title: 'خضروات ولحوم', date: offsetDateStr(-4), note: '' },
+          { id: uid('tx'), type: 'expense', amount: 195, categoryId: 'cat_dining', title: 'عشاء خارجي مع الأصدقاء', date: offsetDateStr(-3), note: '' },
+          { id: uid('tx'), type: 'expense', amount: 280, categoryId: 'cat_shopping', title: 'حذاء وملابس عمل', date: offsetDateStr(-2), note: '' },
+          { id: uid('tx'), type: 'expense', amount: 110, categoryId: 'cat_fun', title: 'اشتراك إنترنت منزلي إضافي', date: offsetDateStr(-1), note: '' },
+          { id: uid('tx'), type: 'expense', amount: 500, categoryId: 'cat_saving', title: 'تحويل لصندوق الطوارئ', date: offsetDateStr(-5), note: 'ادخار تلقائي' },
+          { id: uid('tx'), type: 'expense', amount: 400, categoryId: 'cat_debtpay', title: 'قسط سيارة شهري', date: `${curMonth}-05`, note: 'قسط ثابت' }
+        ],
+        debts: [
+          { id: uid('debt'), direction: 'owed', name: 'متبقي أقساط السيارة', creditor: 'الشركة / المعرض', total: 12000, remaining: 6800, minPayment: 400, rate: 0, dueDate: 'يوم 5' },
+          { id: uid('debt'), direction: 'owed', name: 'سلفة شخصية', creditor: 'محمد', total: 2000, remaining: 1200, minPayment: 300, rate: 0, dueDate: 'نهاية الشهر' },
+          { id: uid('debt'), direction: 'owed', name: 'أجهزة منزلية بالتقسيط', creditor: 'متجر الإلكترونيات', total: 3500, remaining: 900, minPayment: 200, rate: 5, dueDate: 'يوم 15' },
+          { id: uid('debt'), direction: 'receivable', name: 'مبلغ مُعار لصديق', creditor: 'أحمد', total: 1500, remaining: 1500, minPayment: 0, rate: 0, dueDate: 'غير محدد' }
+        ],
+        assets: [
+          { id: uid('ast'), name: 'رصيد نقدي (كاش)', type: 'cash', value: 2400 },
+          { id: uid('ast'), name: 'الحساب البنكي الجاري', type: 'bank', value: 6800 },
+          { id: uid('ast'), name: 'ادخار ذهب', type: 'gold', value: 9500 },
+          { id: uid('ast'), name: 'محفظة طوارئ', type: 'savings', value: 4500 }
+        ],
+        goals: [
+          { id: uid('goal'), name: 'صندوق الطوارئ (4 أشهر)', target: 12000, saved: 4500, targetDate: '2027-06-30', color: '#10b981' },
+          { id: uid('goal'), name: 'صيانة وتأمين السيارة', target: 3500, saved: 1200, targetDate: '2027-03-31', color: '#3b82f6' },
+          { id: uid('goal'), name: 'سفر وإجازة', target: 6000, saved: 900, targetDate: '2027-08-15', color: '#eab308' }
+        ],
+        netWorthHistory: [
+          { month: '2026-09', assets: 20500, debts: 10200, net: 10300 },
+          { month: '2026-10', assets: 21400, debts: 9600, net: 11800 },
+          { month: '2026-11', assets: 22300, debts: 9100, net: 13200 }
+        ],
+        reports: [],
+        chatHistory: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const merged = {
+            ...buildSampleState(),
+            ...parsed,
+            settings: { ...buildSampleState().settings, ...(parsed.settings || {}), theme: 'dark' }
+          };
+          return merged;
+        }
+      } catch (e) {
+        console.warn('localStorage load failed', e);
+      }
+      return buildSampleState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage save failed', e);
+      }
+    }
+
+    let state = loadState();
+    let currentTab = 'dashboard';
+    let selectedMonth = getCurrentMonthStr();
+    let debtStrategy = 'snowball';
+    let txFilter = { type: 'all', categoryId: 'all', search: '' };
+    let charts = {};
+
+    // =========================================================================
+    // 2. HELPERS & FINANCIAL ENGINE
+    // =========================================================================
+    function fmt(num, includeCurrency = true) {
+      const n = Number(num) || 0;
+      const s = n.toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: n % 1 === 0 ? 0 : 2 });
+      return includeCurrency ? `${s} ${state.settings.currency}` : s;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-lg text-xs font-medium shadow-2xl border ${
+        type === 'error' ? 'bg-red-950/90 border-red-800 text-red-200' :
+        type === 'success' ? 'bg-emerald-950/90 border-emerald-800 text-emerald-200' :
+        'bg-[#18181e] border-zinc-700 text-zinc-100'
+      }`;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function getCategory(id) {
+      if (id === 'inc_salary') return { id: 'inc_salary', name: 'راتب شهري', group: 'income', color: '#22c55e' };
+      if (id === 'inc_side') return { id: 'inc_side', name: 'عمل حر / إضافي', group: 'income', color: '#3b82f6' };
+      if (id === 'inc_bonus') return { id: 'inc_bonus', name: 'مكافأة / أرباح', group: 'income', color: '#a855f7' };
+      if (id === 'inc_other') return { id: 'inc_other', name: 'دخل آخر', group: 'income', color: '#14b8a6' };
+      return state.categories.find(c => c.id === id) || { id, name: 'غير مصنف', group: 'wants', color: '#71717a', limit: 0 };
+    }
+
+    function getAvailableMonths() {
+      const set = new Set([getCurrentMonthStr()]);
+      state.transactions.forEach(t => { if (t.date && t.date.length >= 7) set.add(t.date.slice(0, 7)); });
+      return Array.from(set).sort().reverse();
+    }
+
+    function getDaysInfo(monthStr) {
+      const [y, m] = monthStr.split('-').map(Number);
+      const totalDays = new Date(y, m, 0).getDate();
+      const now = new Date();
+      if (y === now.getFullYear() && m === (now.getMonth() + 1)) {
+        const passed = now.getDate();
+        const remaining = Math.max(1, totalDays - passed + 1);
+        const monthProgressPct = (passed / totalDays) * 100;
+        return { totalDays, passed, remaining, monthProgressPct };
+      }
+      return { totalDays, passed: totalDays, remaining: 1, monthProgressPct: 100 };
+    }
+
+    function computeMonthMetrics(monthStr) {
+      const monthTx = state.transactions.filter(t => t.date && t.date.startsWith(monthStr));
+      const income = monthTx.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const allOutflow = monthTx.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+
+      const byCat = {};
+      const byGroup = { needs: 0, wants: 0, savings: 0 };
+      monthTx.filter(t => t.type === 'expense').forEach(t => {
+        byCat[t.categoryId] = (byCat[t.categoryId] || 0) + Number(t.amount || 0);
+        const cat = getCategory(t.categoryId);
+        if (byGroup[cat.group] !== undefined) byGroup[cat.group] += Number(t.amount || 0);
+        else byGroup.wants += Number(t.amount || 0);
+      });
+
+      const consumption = byGroup.needs + byGroup.wants;
+      const savedAndDebt = byGroup.savings;
+      const netCashFlow = income - allOutflow;
+
+      const monthlyLimit = Number(state.settings.monthlyLimit) || Math.max(1, income * 0.8);
+      const remainingLimit = monthlyLimit - consumption;
+      const limitPercent = monthlyLimit > 0 ? (consumption / monthlyLimit) * 100 : 0;
+
+      const days = getDaysInfo(monthStr);
+      const safeDaily = remainingLimit > 0 ? remainingLimit / days.remaining : 0;
+      const actualDaily = days.passed > 0 ? consumption / days.passed : 0;
+      const velocityDelta = limitPercent - days.monthProgressPct; // >0 spending faster than calendar
+      const projectedMonthSpend = actualDaily * days.totalDays;
+
+      const totalOwed = state.debts.filter(d => d.direction === 'owed').reduce((s, d) => s + Number(d.remaining || 0), 0);
+      const totalReceivable = state.debts.filter(d => d.direction === 'receivable').reduce((s, d) => s + Number(d.remaining || 0), 0);
+      const totalMonthlyMinDebt = state.debts.filter(d => d.direction === 'owed').reduce((s, d) => s + Number(d.minPayment || 0), 0);
+
+      const totalAssets = state.assets.reduce((s, a) => s + Number(a.value || 0), 0);
+      const netWorth = totalAssets + totalReceivable - totalOwed;
+
+      const totalEnvelopesLimit = state.categories.reduce((s, c) => s + Number(c.limit || 0), 0);
+      const exceededCats = state.categories.filter(c => c.limit > 0 && (byCat[c.id] || 0) > c.limit);
+
+      const weekAgo = offsetDateStr(-6);
+      const weekExpenses = state.transactions
+        .filter(t => t.type === 'expense' && t.date >= weekAgo && t.date <= getTodayStr())
+        .reduce((s, t) => s + Number(t.amount || 0), 0);
+      const weekIncome = state.transactions
+        .filter(t => t.type === 'income' && t.date >= weekAgo && t.date <= getTodayStr())
+        .reduce((s, t) => s + Number(t.amount || 0), 0);
+
+      const savingsRate = income > 0 ? (savedAndDebt / income) * 100 : 0;
+
+      return {
+        monthTx, income, allOutflow, consumption, savedAndDebt, netCashFlow, savingsRate,
+        byCat, byGroup, monthlyLimit, remainingLimit, limitPercent,
+        days, safeDaily, actualDaily, velocityDelta, projectedMonthSpend,
+        totalOwed, totalReceivable, totalMonthlyMinDebt,
+        totalAssets, netWorth, totalEnvelopesLimit, exceededCats,
+        weekExpenses, weekIncome
+      };
+    }
+
+    function computeDebtOrder(strategy = 'snowball') {
+      const owed = state.debts.filter(d => d.direction === 'owed' && Number(d.remaining) > 0);
+      return [...owed].sort((a, b) => {
+        if (strategy === 'avalanche') {
+          if ((b.rate || 0) !== (a.rate || 0)) return (b.rate || 0) - (a.rate || 0);
+          return a.remaining - b.remaining;
+        }
+        return a.remaining - b.remaining;
+      });
+    }
+
+    function destroyCharts() {
+      Object.values(charts).forEach(c => { try { c.destroy(); } catch {} });
+      charts = {};
+    }
+
+    function refreshIcons() {
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 3. CHROME & BANNERS
+    // =========================================================================
+    function renderMonthSelector() {
+      const sel = document.getElementById('monthSelector');
+      const months = getAvailableMonths();
+      if (!months.includes(selectedMonth)) selectedMonth = months[0];
+      sel.innerHTML = months.map(m => `<option value="${m}" ${m === selectedMonth ? 'selected' : ''}>${m}</option>`).join('');
+    }
+
+    function renderBanners() {
+      const area = document.getElementById('topBannerArea');
+      const m = computeMonthMetrics(selectedMonth);
+      let html = '';
+
+      if (state.isSampleData) {
+        html += `
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-lg surface hairline text-xs text-zinc-400">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
+              <span>بيانات تجريبية للمعاينة — امسحها للبدء بأرقامك الحقيقية.</span>
+            </div>
+            <button id="clearSampleBtn" class="px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium transition-colors">مسح والبدء من الصفر</button>
+          </div>`;
+      }
+
+      if (currentTab === 'dashboard' && m.limitPercent >= 100) {
+        html += `
+          <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-lg bg-red-950/30 border border-red-900/60 text-xs text-red-300">
+            <span class="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0"></span>
+            <span>تجاوزت حد الاستهلاك الشهري بمقدار <strong class="num text-red-200">${fmt(Math.abs(m.remainingLimit))}</strong>.</span>
+          </div>`;
+      }
+
+      area.innerHTML = html;
+      const clearBtn = document.getElementById('clearSampleBtn');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => openConfirmModal('تفريغ البيانات التجريبية؟', 'سيتم مسح العمليات والأصول والديون التجريبية لتبدأ بأرقامك الخاصة (مع إبقاء الأظرف وإعدادات الـ API).', () => {
+          state.isSampleData = false;
+          state.transactions = [];
+          state.debts = [];
+          state.assets = [];
+          state.goals = [];
+          state.netWorthHistory = [];
+          state.reports = [];
+          state.chatHistory = [];
+          saveState();
+          render();
+          showToast('تم تفريغ البيانات التجريبية', 'success');
+        }));
+      }
+    }
+
+    const TAB_TITLES = {
+      dashboard: 'النظرة العامة',
+      transactions: 'السجل والعمليات',
+      budget: 'الأظرف وحدود الصرف',
+      debts: 'الديون والأقساط',
+      wealth: 'الثروة الصافية والأهداف',
+      ai: 'المستشار والتقرير الأسبوعي',
+      settings: 'الإعدادات والنسخ'
+    };
+
+    function render() {
+      destroyCharts();
+      document.getElementById('pageTitle').textContent = TAB_TITLES[currentTab] || 'مالي';
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === currentTab;
+        btn.classList.toggle('nav-active', active);
+        btn.classList.toggle('nav-idle', !active);
+      });
+      document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === currentTab || (btn.dataset.tab === 'more' && ['debts','wealth','ai','settings'].includes(currentTab));
+        btn.classList.toggle('text-zinc-100', active);
+        btn.classList.toggle('text-zinc-500', !active);
+      });
+
+      renderMonthSelector();
+      renderBanners();
+
+      const main = document.getElementById('mainContent');
+      if (currentTab === 'dashboard') renderDashboard(main);
+      else if (currentTab === 'transactions') renderTransactions(main);
+      else if (currentTab === 'budget') renderBudget(main);
+      else if (currentTab === 'debts') renderDebts(main);
+      else if (currentTab === 'wealth') renderWealth(main);
+      else if (currentTab === 'ai') renderAI(main);
+      else if (currentTab === 'settings') renderSettings(main);
+
+      refreshIcons();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('moreDrawer').classList.add('hidden');
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 4. VIEWS
+    // =========================================================================
+
+    // --- 4.1 DASHBOARD ---
+    function renderDashboard(el) {
+      const m = computeMonthMetrics(selectedMonth);
+      const tNeeds = (state.settings.ruleNeeds / 100) * m.income;
+      const tWants = (state.settings.ruleWants / 100) * m.income;
+      const tSavings = (state.settings.ruleSavings / 100) * m.income;
+      const recentTx = [...m.monthTx].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 6);
+
+      const paceColor = m.velocityDelta > 10 ? 'text-red-400' : m.velocityDelta > 0 ? 'text-amber-400' : 'text-emerald-400';
+      const paceLabel = m.velocityDelta > 0
+        ? `أسرع من وتيرة الشهر بـ ${Math.abs(m.velocityDelta).toFixed(0)}%`
+        : `أقل من وتيرة الشهر بـ ${Math.abs(m.velocityDelta).toFixed(0)}%`;
+      const limitBarColor = m.limitPercent >= 100 ? 'bg-red-500' : m.limitPercent >= 80 ? 'bg-amber-400' : 'bg-emerald-500';
+
+      el.innerHTML = `
+        <div class="space-y-4 animate-fade">
+          <!-- Smart Quick Entry Bar -->
+          <form id="quickEntryForm" class="surface hairline rounded-xl p-2 flex flex-wrap md:flex-nowrap items-center gap-2">
+            <input id="qeTitle" type="text" required placeholder="إدخال ذكي: مثال «بقالة»، «وقود»، «راتب»..." class="flex-1 min-w-[180px] h-9 px-3 rounded-lg bg-[#16161b] text-sm text-zinc-100 placeholder:text-zinc-500 outline-none focus:ring-1 focus:ring-zinc-600" />
+            <input id="qeAmount" type="number" step="any" min="0.01" required placeholder="المبلغ" class="w-28 md:w-32 h-9 px-3 rounded-lg bg-[#16161b] text-sm num text-zinc-100 placeholder:text-zinc-500 outline-none focus:ring-1 focus:ring-zinc-600" />
+            <button type="submit" class="h-9 px-4 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-950 text-xs font-semibold shrink-0 transition-colors">تسجيل فوري</button>
+          </form>
+
+          <!-- Primary Metrics Grid -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="surface hairline rounded-xl p-4">
+              <div class="text-[11px] text-zinc-500 mb-2 flex items-center justify-between">
+                <span>إجمالي الدخل</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              </div>
+              <div class="text-lg md:text-2xl font-semibold num text-zinc-100">${fmt(m.income, false)} <span class="text-xs text-zinc-500 font-sans">${escapeHtml(state.settings.currency)}</span></div>
+              <div class="text-[11px] text-zinc-500 mt-1.5 num">الأسبوع: ${fmt(m.weekIncome)}</div>
+            </div>
+
+            <div class="surface hairline rounded-xl p-4">
+              <div class="text-[11px] text-zinc-500 mb-2 flex items-center justify-between">
+                <span>الاستهلاك الفعلي</span>
+                <span class="w-1.5 h-1.5 rounded-full ${m.limitPercent >= 100 ? 'bg-red-500' : 'bg-zinc-400'}"></span>
+              </div>
+              <div class="text-lg md:text-2xl font-semibold num text-zinc-100">${fmt(m.consumption, false)} <span class="text-xs text-zinc-500 font-sans">${escapeHtml(state.settings.currency)}</span></div>
+              <div class="text-[11px] text-zinc-500 mt-1.5 num">ادخار/سداد: ${fmt(m.savedAndDebt)}</div>
+            </div>
+
+            <div class="surface hairline rounded-xl p-4">
+              <div class="text-[11px] text-zinc-500 mb-2 flex items-center justify-between">
+                <span>الحد اليومي الآمن</span>
+                <span class="w-1.5 h-1.5 rounded-full ${m.remainingLimit < 0 ? 'bg-red-500' : 'bg-emerald-500'}"></span>
+              </div>
+              <div class="text-lg md:text-2xl font-semibold num ${m.remainingLimit < 0 ? 'text-red-400' : 'text-emerald-400'}">${fmt(m.safeDaily, false)} <span class="text-xs text-zinc-500 font-sans">${escapeHtml(state.settings.currency)}</span></div>
+              <div class="text-[11px] text-zinc-500 mt-1.5 num">المعدل الحالي: ${fmt(m.actualDaily)}/ي</div>
+            </div>
+
+            <div class="surface hairline rounded-xl p-4">
+              <div class="text-[11px] text-zinc-500 mb-2 flex items-center justify-between">
+                <span>الثروة الصافية</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
+              </div>
+              <div class="text-lg md:text-2xl font-semibold num text-zinc-100">${fmt(m.netWorth, false)} <span class="text-xs text-zinc-500 font-sans">${escapeHtml(state.settings.currency)}</span></div>
+              <div class="text-[11px] text-zinc-500 mt-1.5 num">الديون عليك: ${fmt(m.totalOwed)}</div>
+            </div>
+          </div>
+
+          <!-- Precision Spending Velocity Panel -->
+          <div class="surface hairline rounded-xl p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-sm font-semibold text-zinc-100">مؤشر وتيرة الاستهلاك والحد الأقصى</h2>
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-[#18181f] hairline ${paceColor}">${paceLabel}</span>
+                </div>
+                <p class="text-xs text-zinc-500 mt-1">مضى <span class="num text-zinc-300">${m.days.monthProgressPct.toFixed(0)}%</span> من الشهر (${m.days.remaining} يوم متبقٍ) • التوقع لنهاية الشهر: <span class="num text-zinc-300">${fmt(m.projectedMonthSpend)}</span></p>
+              </div>
+              <div class="text-left">
+                <div class="text-xl font-semibold num text-zinc-100">${m.limitPercent.toFixed(1)}%</div>
+                <div class="text-[11px] text-zinc-500 num">${fmt(m.monthlyLimit)} الحد</div>
+              </div>
+            </div>
+
+            <!-- Bar with Calendar Pace Marker -->
+            <div class="relative h-2.5 rounded-full bg-[#1a1a21] overflow-visible">
+              <div class="h-full ${limitBarColor} progress-bar rounded-full" style="width:${Math.min(100, Math.max(0, m.limitPercent))}%"></div>
+              <div title="موقع اليوم في الشهر" class="absolute top-[-4px] bottom-[-4px] w-[2px] bg-zinc-200 rounded-full" style="right:${Math.min(99, m.days.monthProgressPct)}%"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
+              <span>المتبقي ضمن الحد المسموح: <strong class="num ${m.remainingLimit < 0 ? 'text-red-400' : 'text-zinc-100'}">${fmt(m.remainingLimit)}</strong></span>
+              <span>نسبة الادخار من الدخل: <strong class="num text-zinc-200">${m.savingsRate.toFixed(1)}%</strong></span>
+            </div>
+          </div>
+
+          <!-- 50/30/20 + Chart -->
+          <div class="grid grid-cols-1 lg:grid-cols-5 gap-3">
+            <div class="lg:col-span-2 surface hairline rounded-xl p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-semibold text-zinc-100">قاعدة <span class="num">${state.settings.ruleNeeds}/${state.settings.ruleWants}/${state.settings.ruleSavings}</span></h3>
+                <button data-goto="settings" class="text-[11px] text-zinc-400 hover:text-zinc-100">تعديل</button>
+              </div>
+              ${renderRuleBar('أساسيات', m.byGroup.needs, tNeeds, state.settings.ruleNeeds, 'bg-emerald-500')}
+              ${renderRuleBar('كماليات', m.byGroup.wants, tWants, state.settings.ruleWants, 'bg-amber-400')}
+              ${renderRuleBar('ادخار وديون', m.byGroup.savings, tSavings, state.settings.ruleSavings, 'bg-blue-400')}
+              <div class="pt-3 hairline-t flex items-center justify-between text-xs">
+                <span class="text-zinc-500">صافي التدفق الشهري</span>
+                <span class="num font-semibold ${m.netCashFlow >= 0 ? 'text-emerald-400' : 'text-red-400'}">${fmt(m.netCashFlow)}</span>
+              </div>
+            </div>
+
+            <div class="lg:col-span-3 surface hairline rounded-xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-semibold text-zinc-100">توزيع المصروفات</h3>
+                <span class="text-[11px] text-zinc-500 num">${fmt(m.allOutflow)}</span>
+              </div>
+              ${m.allOutflow > 0
+                ? `<div class="relative h-56"><canvas id="catDoughnutChart"></canvas></div>`
+                : `<div class="h-56 flex items-center justify-center text-xs text-zinc-600">سجّل عملية لعرض التوزيع البياني</div>`}
+            </div>
+          </div>
+
+          <!-- Envelopes Summary + Recent Transactions -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div class="surface hairline rounded-xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-semibold text-zinc-100">أعلى الأظرف استهلاكاً</h3>
+                <button data-goto="budget" class="text-[11px] text-zinc-400 hover:text-zinc-100">الكل</button>
+              </div>
+              <div class="space-y-3">
+                ${[...state.categories]
+                  .sort((a, b) => ((m.byCat[b.id] || 0) / (b.limit || 1)) - ((m.byCat[a.id] || 0) / (a.limit || 1)))
+                  .slice(0, 5)
+                  .map(cat => {
+                    const spent = m.byCat[cat.id] || 0;
+                    const pct = cat.limit > 0 ? (spent / cat.limit) * 100 : 0;
+                    const barCls = pct > 100 ? 'bg-red-500' : pct >= 80 ? 'bg-amber-400' : 'bg-zinc-300';
+                    return `
+                      <div>
+                        <div class="flex items-center justify-between text-xs mb-1.5">
+                          <span class="text-zinc-300 flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full" style="background:${cat.color}"></span>
+                            ${escapeHtml(cat.name)}
+                          </span>
+                          <span class="num ${pct > 100 ? 'text-red-400 font-semibold' : 'text-zinc-400'}">${fmt(spent, false)} / ${fmt(cat.limit, false)}</span>
+                        </div>
+                        <div class="h-1.5 rounded-full bg-[#1a1a21] overflow-hidden">
+                          <div class="h-full ${barCls} progress-bar rounded-full" style="width:${Math.min(100, pct)}%"></div>
+                        </div>
+                      </div>`;
+                  }).join('')}
+              </div>
+            </div>
+
+            <div class="surface hairline rounded-xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-semibold text-zinc-100">أحدث الحركات</h3>
+                <button data-goto="transactions" class="text-[11px] text-zinc-400 hover:text-zinc-100">السجل الكامل</button>
+              </div>
+              ${recentTx.length === 0 ? `<p class="text-xs text-zinc-600 text-center py-8">لا توجد حركات مسجلة</p>` : `
+                <div class="divide-y divide-[#1e1e24]">
+                  ${recentTx.map(tx => {
+                    const cat = getCategory(tx.categoryId);
+                    return `
+                      <div class="py-2.5 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                          <div class="text-[13px] font-medium text-zinc-200 truncate">${escapeHtml(tx.title)}</div>
+                          <div class="text-[11px] text-zinc-500">${escapeHtml(cat.name)} · <span class="num">${tx.date}</span></div>
+                        </div>
+                        <span class="text-[13px] font-medium num shrink-0 ${tx.type === 'income' ? 'text-emerald-400' : 'text-zinc-200'}">
+                          ${tx.type === 'income' ? '+' : '-'}${fmt(tx.amount, false)}
+                        </span>
+                      </div>`;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('quickEntryForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const title = document.getElementById('qeTitle').value.trim();
+        const amount = Number(document.getElementById('qeAmount').value);
+        if (!title || !amount) return;
+        const guess = smartGuessCategory(title);
+        const item = { id: uid('tx'), type: guess.type, amount, title, categoryId: guess.categoryId, date: getTodayStr(), note: '' };
+        state.transactions.unshift(item);
+        selectedMonth = item.date.slice(0, 7);
+        saveState();
+        render();
+        showToast(`تم التصنيف تلقائياً: ${getCategory(guess.categoryId).name}`, 'success');
+      });
+
+      el.querySelectorAll('[data-goto]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.goto)));
+
+      if (m.allOutflow > 0 && document.getElementById('catDoughnutChart')) {
+        const labels = [], data = [], colors = [];
+        Object.entries(m.byCat).sort((a, b) => b[1] - a[1]).forEach(([cid, val]) => {
+          if (val > 0) {
+            const c = getCategory(cid);
+            labels.push(c.name);
+            data.push(val);
+            colors.push(c.color || '#71717a');
+          }
+        });
+        charts.catDoughnut = new Chart(document.getElementById('catDoughnutChart'), {
+          type: 'doughnut',
+          data: { labels, datasets: [{ data, backgroundColor: colors, borderWidth: 2, borderColor: '#101014', hoverOffset: 4 }] },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '72%',
+            plugins: {
+              legend: {
+                position: 'right',
+                labels: { color: '#a1a1aa', font: { family: 'IBM Plex Sans Arabic', size: 11 }, boxWidth: 8, padding: 12, usePointStyle: true }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function renderRuleBar(label, actual, target, pctTarget, colorCls) {
+      const pct = target > 0 ? (actual / target) * 100 : 0;
+      const isOver = label !== 'ادخار وديون' && actual > target && target > 0;
+      return `
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-zinc-300">${label} <span class="text-zinc-600 num">${pctTarget}%</span></span>
+            <span class="num ${isOver ? 'text-red-400 font-semibold' : 'text-zinc-400'}">${fmt(actual, false)} / ${fmt(target, false)}</span>
+          </div>
+          <div class="h-1.5 rounded-full bg-[#1a1a21] overflow-hidden">
+            <div class="h-full ${isOver ? 'bg-red-500' : colorCls} progress-bar rounded-full" style="width:${Math.min(100, pct)}%"></div>
+          </div>
+        </div>`;
+    }
+
+    // --- 4.2 TRANSACTIONS ---
+    function renderTransactions(el) {
+      const m = computeMonthMetrics(selectedMonth);
+      let list = [...m.monthTx].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      if (txFilter.type !== 'all') list = list.filter(t => t.type === txFilter.type);
+      if (txFilter.categoryId !== 'all') list = list.filter(t => t.categoryId === txFilter.categoryId);
+      if (txFilter.search.trim()) {
+        const q = txFilter.search.trim().toLowerCase();
+        list = list.filter(t => (t.title || '').toLowerCase().includes(q) || (t.note || '').toLowerCase().includes(q));
+      }
+
+      el.innerHTML = `
+        <div class="space-y-4 animate-fade">
+          <div class="grid grid-cols-3 gap-3">
+            <div class="surface hairline rounded-xl p-3.5">
+              <div class="text-[11px] text-zinc-500">الدخل</div>
+              <div class="text-base md:text-lg font-semibold num text-emerald-400 mt-1">${fmt(m.income)}</div>
+            </div>
+            <div class="surface hairline rounded-xl p-3.5">
+              <div class="text-[11px] text-zinc-500">الخارج</div>
+              <div class="text-base md:text-lg font-semibold num text-zinc-200 mt-1">${fmt(m.allOutflow)}</div>
+            </div>
+            <div class="surface hairline rounded-xl p-3.5">
+              <div class="text-[11px] text-zinc-500">الصافي</div>
+              <div class="text-base md:text-lg font-semibold num mt-1 ${m.netCashFlow >= 0 ? 'text-emerald-400' : 'text-red-400'}">${fmt(m.netCashFlow)}</div>
+            </div>
+          </div>
+
+          <div class="surface hairline rounded-xl p-2.5 flex flex-wrap gap-2 items-center">
+            <input id="txSearch" type="text" placeholder="بحث..." value="${escapeHtml(txFilter.search)}" class="flex-1 min-w-[140px] h-9 px-3 rounded-lg bg-[#16161b] text-xs text-zinc-100 placeholder:text-zinc-500 outline-none focus:ring-1 focus:ring-zinc-600" />
+            <select id="txTypeFilter" class="h-9 px-3 rounded-lg bg-[#16161b] text-xs text-zinc-200 outline-none">
+              <option value="all" ${txFilter.type === 'all' ? 'selected' : ''}>الكل</option>
+              <option value="income" ${txFilter.type === 'income' ? 'selected' : ''}>دخل</option>
+              <option value="expense" ${txFilter.type === 'expense' ? 'selected' : ''}>مصروف</option>
+            </select>
+            <select id="txCatFilter" class="h-9 px-3 rounded-lg bg-[#16161b] text-xs text-zinc-200 outline-none">
+              <option value="all" ${txFilter.categoryId === 'all' ? 'selected' : ''}>كل الأظرف</option>
+              ${state.categories.map(c => `<option value="${c.id}" ${txFilter.categoryId === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+            </select>
+            <button id="exportCsvBtn" class="h-9 px-3 rounded-lg bg-[#18181f] hairline hover:border-zinc-600 text-xs text-zinc-300 flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>CSV</span>
+            </button>
+            <button id="addTxBtn" class="h-9 px-3.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-950 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>إضافة</span>
+            </button>
+          </div>
+
+          <div class="surface hairline rounded-xl overflow-hidden">
+            ${list.length === 0 ? `<div class="p-12 text-center text-xs text-zinc-600">لا توجد عمليات مطابقة</div>` : `
+              <div class="overflow-x-auto">
+                <table class="w-full text-right text-xs">
+                  <thead class="hairline-b text-zinc-500 bg-[#0d0d11]">
+                    <tr>
+                      <th class="px-4 py-3 font-medium">الوصف</th>
+                      <th class="px-4 py-3 font-medium">التصنيف</th>
+                      <th class="px-4 py-3 font-medium">التاريخ</th>
+                      <th class="px-4 py-3 font-medium text-left">المبلغ</th>
+                      <th class="px-4 py-3 font-medium w-20"></th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[#1a1a20]">
+                    ${list.map(tx => {
+                      const cat = getCategory(tx.categoryId);
+                      return `
+                        <tr class="hover:bg-[#141419] transition-colors">
+                          <td class="px-4 py-3">
+                            <div class="font-medium text-zinc-200">${escapeHtml(tx.title)}</div>
+                            ${tx.note ? `<div class="text-[11px] text-zinc-600">${escapeHtml(tx.note)}</div>` : ''}
+                          </td>
+                          <td class="px-4 py-3">
+                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#18181f] text-zinc-300">
+                              <span class="w-1.5 h-1.5 rounded-full" style="background:${cat.color}"></span>
+                              ${escapeHtml(cat.name)}
+                            </span>
+                          </td>
+                          <td class="px-4 py-3 num text-zinc-500 whitespace-nowrap">${tx.date}</td>
+                          <td class="px-4 py-3 num font-semibold text-left whitespace-nowrap ${tx.type === 'income' ? 'text-emerald-400' : 'text-zinc-200'}">
+                            ${tx.type === 'income' ? '+' : '-'}${fmt(tx.amount)}
+                          </td>
+                          <td class="px-4 py-3 whitespace-nowrap">
+                            <div class="flex items-center justify-end gap-1">
+                              <button data-edit-tx="${tx.id}" class="p-1.5 rounded text-zinc-500 hover:text-zinc-100 hover:bg-zinc-800"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                              <button data-del-tx="${tx.id}" class="p-1.5 rounded text-zinc-500 hover:text-red-400 hover:bg-zinc-800"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                            </div>
+                          </td>
+                        </tr>`;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('addTxBtn').addEventListener('click', () => openTxModal());
+      document.getElementById('txSearch').addEventListener('input', e => { txFilter.search = e.target.value; renderTransactions(el); refreshIcons(); });
+      document.getElementById('txTypeFilter').addEventListener('change', e => { txFilter.type = e.target.value; renderTransactions(el); refreshIcons(); });
+      document.getElementById('txCatFilter').addEventListener('change', e => { txFilter.categoryId = e.target.value; renderTransactions(el); refreshIcons(); });
+      document.getElementById('exportCsvBtn').addEventListener('click', exportTransactionsCSV);
+      el.querySelectorAll('[data-edit-tx]').forEach(b => b.addEventListener('click', () => openTxModal(b.dataset.editTx)));
+      el.querySelectorAll('[data-del-tx]').forEach(b => b.addEventListener('click', () => {
+        openConfirmModal('حذف العملية؟', 'سيتم حذف هذه العملية نهائياً من السجل.', () => {
+          state.transactions = state.transactions.filter(t => t.id !== b.dataset.delTx);
+          saveState(); render(); showToast('تم الحذف', 'success');
+        });
+      }));
+    }
+
+    // --- 4.3 BUDGET ENVELOPES ---
+    function renderBudget(el) {
+      const m = computeMonthMetrics(selectedMonth);
+      const unassigned = m.income - m.totalEnvelopesLimit;
+
+      el.innerHTML = `
+        <div class="space-y-4 animate-fade">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="surface hairline rounded-xl p-4">
+              <div class="text-[11px] text-zinc-500">الدخل المتاح للتوزيع</div>
+              <div class="text-xl font-semibold num text-emerald-400 mt-1">${fmt(m.income)}</div>
+            </div>
+            <div class="surface hairline rounded-xl p-4">
+              <div class="text-[11px] text-zinc-500">مجموع حدود الأظرف</div>
+              <div class="text-xl font-semibold num text-zinc-100 mt-1">${fmt(m.totalEnvelopesLimit)}</div>
+            </div>
+            <div class="surface hairline rounded-xl p-4">
+              <div class="text-[11px] text-zinc-500">${unassigned >= 0 ? 'فائض غير مخصص' : 'عجز فوق الدخل'}</div>
+              <div class="text-xl font-semibold num mt-1 ${unassigned >= 0 ? 'text-zinc-200' : 'text-red-400'}">${fmt(Math.abs(unassigned))}</div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <p class="text-xs text-zinc-500">الميزانية الصفرية: خصّص كل مبلغ لظرف محدد لتضبط الحد الأقصى.</p>
+            <button id="addCatBtn" class="h-9 px-3.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-950 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>ظرف جديد</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${state.categories.map(cat => {
+              const spent = m.byCat[cat.id] || 0;
+              const rem = cat.limit - spent;
+              const pct = cat.limit > 0 ? (spent / cat.limit) * 100 : 0;
+              const barCls = pct > 100 ? 'bg-red-500' : pct >= 80 ? 'bg-amber-400' : 'bg-emerald-500';
+              const gName = cat.group === 'needs' ? 'أساسيات' : cat.group === 'wants' ? 'كماليات' : 'ادخار/ديون';
+              return `
+                <div class="surface hairline ${pct > 100 ? 'border-red-900/70' : ''} rounded-xl p-4 space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full" style="background:${cat.color}"></span>
+                      <div>
+                        <div class="text-[13px] font-semibold text-zinc-100">${escapeHtml(cat.name)}</div>
+                        <div class="text-[10px] text-zinc-500">${gName}</div>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-0.5">
+                      <button data-edit-cat="${cat.id}" class="p-1.5 text-zinc-500 hover:text-zinc-100"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                      <button data-del-cat="${cat.id}" class="p-1.5 text-zinc-500 hover:text-red-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                  </div>
+                  <div class="h-1.5 rounded-full bg-[#1a1a21] overflow-hidden">
+                    <div class="h-full ${barCls} progress-bar rounded-full" style="width:${Math.min(100, pct)}%"></div>
+                  </div>
+                  <div class="flex items-center justify-between text-xs num">
+                    <span class="text-zinc-300">${fmt(spent, false)} <span class="text-zinc-600">/ ${fmt(cat.limit)}</span></span>
+                    <span class="${rem < 0 ? 'text-red-400 font-semibold' : 'text-zinc-500'}">${rem < 0 ? `-${fmt(Math.abs(rem), false)}` : `متبقٍ ${fmt(rem, false)}`}</span>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('addCatBtn').addEventListener('click', () => openCatModal());
+      el.querySelectorAll('[data-edit-cat]').forEach(b => b.addEventListener('click', () => openCatModal(b.dataset.editCat)));
+      el.querySelectorAll('[data-del-cat]').forEach(b => b.addEventListener('click', () => {
+        openConfirmModal('حذف الظرف؟', 'لن تُحذف العمليات السابقة المرتبطة به.', () => {
+          state.categories = state.categories.filter(c => c.id !== b.dataset.delCat);
+          saveState(); render(); showToast('تم حذف الظرف', 'success');
+        });
+      }));
+    }
+
+    // --- 4.4 DEBTS ---
+    function renderDebts(el) {
+      const m = computeMonthMetrics(selectedMonth);
+      const orderedOwed = computeDebtOrder(debtStrategy);
+      const receivables = state.debts.filter(d => d.direction === 'receivable');
+
+      el.innerHTML = `
+        <div class="space-y-4 animate-fade">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="surface hairline rounded-xl p-4">
+              <div class="text-[11px] text-zinc-500">إجمالي الديون عليك</div>
+              <div class="text-xl font-semibold num text-red-400 mt-1">${fmt(m.totalOwed)}</div>
+              <div class="text-[11px] text-zinc-500 mt-1 num">أقساط شهرية دنيا: ${fmt(m.totalMonthlyMinDebt)}</div>
+            </div>
+            <div class="surface hairline rounded-xl p-4">
+              <div class="text-[11px] text-zinc-500">مستحقات لك عند الغير</div>
+              <div class="text-xl font-semibold num text-emerald-400 mt-1">${fmt(m.totalReceivable)}</div>
+            </div>
+            <div class="surface hairline rounded-xl p-4">
+              <div class="text-[11px] text-zinc-500">صافي الموقف</div>
+              <div class="text-xl font-semibold num mt-1 ${(m.totalReceivable - m.totalOwed) >= 0 ? 'text-emerald-400' : 'text-zinc-200'}">${fmt(m.totalReceivable - m.totalOwed)}</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex p-1 rounded-lg bg-[#121216] hairline text-xs">
+              <button id="stratSnowball" class="px-3 py-1.5 rounded-md font-medium transition-colors ${debtStrategy === 'snowball' ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-500'}">كرة الثلج (الأصغر أولاً)</button>
+              <button id="stratAvalanche" class="px-3 py-1.5 rounded-md font-medium transition-colors ${debtStrategy === 'avalanche' ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-500'}">الانهيار (الأعلى فائدة)</button>
+            </div>
+            <button id="addDebtBtn" class="h-9 px-3.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-950 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>إضافة دين / مستحق</span>
+            </button>
+          </div>
+
+          <div class="space-y-2.5">
+            ${orderedOwed.length === 0 ? `<div class="surface hairline rounded-xl p-8 text-center text-xs text-emerald-400">لا توجد ديون عليك حالياً.</div>` : orderedOwed.map((d, idx) => {
+              const paid = Math.max(0, d.total - d.remaining);
+              const pct = d.total > 0 ? (paid / d.total) * 100 : 0;
+              return `
+                <div class="surface hairline ${idx === 0 ? 'border-emerald-800/70' : ''} rounded-xl p-4 space-y-3">
+                  <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded ${idx === 0 ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' : 'bg-[#18181f] text-zinc-400'}">#${idx + 1}</span>
+                        <h4 class="text-sm font-semibold text-zinc-100">${escapeHtml(d.name)}</h4>
+                      </div>
+                      <p class="text-[11px] text-zinc-500 mt-1">${escapeHtml(d.creditor)} · الاستحقاق: ${escapeHtml(d.dueDate || 'غير محدد')} · قسط أدنى: <span class="num">${fmt(d.minPayment)}</span>${d.rate ? ` · <span class="num">${d.rate}%</span>` : ''}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button data-pay-debt="${d.id}" class="h-8 px-3 rounded-lg bg-[#18181f] hairline hover:border-zinc-500 text-xs text-zinc-100 font-medium">سداد دفعة</button>
+                      <button data-edit-debt="${d.id}" class="p-1.5 text-zinc-500 hover:text-zinc-100"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                      <button data-del-debt="${d.id}" class="p-1.5 text-zinc-500 hover:text-red-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                  </div>
+                  <div class="h-1.5 rounded-full bg-[#1a1a21] overflow-hidden">
+                    <div class="h-full bg-emerald-500 progress-bar rounded-full" style="width:${Math.min(100, pct)}%"></div>
+                  </div>
+                  <div class="flex justify-between text-xs num">
+                    <span class="text-zinc-400">المتبقي: <strong class="text-zinc-100">${fmt(d.remaining)}</strong></span>
+                    <span class="text-zinc-500">${pct.toFixed(0)}% مسدد من ${fmt(d.total)}</span>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+
+          ${receivables.length ? `
+            <div class="pt-2 space-y-2.5">
+              <h3 class="text-xs font-medium text-zinc-500 uppercase tracking-wider">أموال لك عند الآخرين</h3>
+              ${receivables.map(d => `
+                <div class="surface hairline rounded-xl p-4 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="text-sm font-medium text-zinc-200">${escapeHtml(d.name)}</div>
+                    <div class="text-[11px] text-zinc-500">عند: ${escapeHtml(d.creditor)}</div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="num text-sm font-semibold text-emerald-400">${fmt(d.remaining)}</span>
+                    <button data-pay-debt="${d.id}" class="h-8 px-3 rounded-lg bg-[#18181f] hairline text-xs text-zinc-200">تحصيل</button>
+                    <button data-del-debt="${d.id}" class="p-1.5 text-zinc-500 hover:text-red-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                </div>`).join('')}
+            </div>` : ''}
+        </div>
+      `;
+
+      document.getElementById('stratSnowball').addEventListener('click', () => { debtStrategy = 'snowball'; renderDebts(el); refreshIcons(); });
+      document.getElementById('stratAvalanche').addEventListener('click', () => { debtStrategy = 'avalanche'; renderDebts(el); refreshIcons(); });
+      document.getElementById('addDebtBtn').addEventListener('click', () => openDebtModal());
+      el.querySelectorAll('[data-edit-debt]').forEach(b => b.addEventListener('click', () => openDebtModal(b.dataset.editDebt)));
+      el.querySelectorAll('[data-pay-debt]').forEach(b => b.addEventListener('click', () => openDebtPaymentModal(b.dataset.payDebt)));
+      el.querySelectorAll('[data-del-debt]').forEach(b => b.addEventListener('click', () => {
+        openConfirmModal('حذف السجل؟', 'هل تريد حذف هذا السجل نهائياً؟', () => {
+          state.debts = state.debts.filter(d => d.id !== b.dataset.delDebt);
+          saveState(); render(); showToast('تم الحذف', 'success');
+        });
+      }));
+    }
+
+    // --- 4.5 WEALTH & GOALS ---
+    function renderWealth(el) {
+      const m = computeMonthMetrics(selectedMonth);
+      const typeNames = { cash: 'كاش', bank: 'حساب بنكي', gold: 'ذهب', savings: 'صندوق ادخار', invest: 'استثمار', property: 'عقار / أصل' };
+
+      el.innerHTML = `
+        <div class="space-y-4 animate-fade">
+          <div class="surface hairline rounded-xl p-5 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div class="text-[11px] text-zinc-500 mb-1">صافي الثروة (الأصول + المستحقات - الديون)</div>
+              <div class="text-3xl font-semibold num text-zinc-100">${fmt(m.netWorth)}</div>
+              <div class="flex flex-wrap gap-4 mt-2.5 text-xs text-zinc-500 num">
+                <span>أصول: <span class="text-zinc-300">${fmt(m.totalAssets)}</span></span>
+                <span>لك: <span class="text-emerald-400">${fmt(m.totalReceivable)}</span></span>
+                <span>عليك: <span class="text-red-400">${fmt(m.totalOwed)}</span></span>
+              </div>
+            </div>
+            <button id="snapshotBtn" class="h-9 px-3.5 rounded-lg bg-[#18181f] hairline hover:border-zinc-500 text-xs font-medium text-zinc-200">حفظ لقطة الشهر</button>
+          </div>
+
+          <div class="surface hairline rounded-xl p-5">
+            <h3 class="text-sm font-semibold text-zinc-100 mb-3">منحنى الثروة الصافية</h3>
+            ${state.netWorthHistory.length > 0 ? `<div class="relative h-56"><canvas id="nwChart"></canvas></div>` : `<p class="text-xs text-zinc-600 text-center py-8">احفظ لقطة الشهر لبناء السجل الزمني</p>`}
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-zinc-100">الأصول</h3>
+              <button id="addAssetBtn" class="h-8 px-3 rounded-lg bg-zinc-100 text-zinc-950 text-xs font-semibold flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i>أصل</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              ${state.assets.map(a => `
+                <div class="surface hairline rounded-xl p-3.5 flex items-center justify-between">
+                  <div>
+                    <div class="text-[13px] font-medium text-zinc-200">${escapeHtml(a.name)}</div>
+                    <div class="text-[11px] text-zinc-500">${typeNames[a.type] || 'أصل'}</div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="num text-sm font-semibold text-zinc-100">${fmt(a.value)}</span>
+                    <button data-edit-asset="${a.id}" class="p-1 text-zinc-500 hover:text-zinc-100"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                    <button data-del-asset="${a.id}" class="p-1 text-zinc-500 hover:text-red-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>
+
+          <div class="space-y-2.5 pt-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-zinc-100">الأهداف وصناديق الادخار</h3>
+              <button id="addGoalBtn" class="h-8 px-3 rounded-lg bg-[#18181f] hairline hover:border-zinc-500 text-xs text-zinc-100 font-medium flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i>هدف</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+              ${state.goals.map(g => {
+                const pct = g.target > 0 ? (g.saved / g.target) * 100 : 0;
+                const rem = Math.max(0, g.target - g.saved);
+                let monthly = 0;
+                if (g.targetDate && rem > 0) {
+                  monthly = rem / Math.max(1, Math.ceil((new Date(g.targetDate) - new Date()) / (30 * 86400000)));
+                }
+                return `
+                  <div class="surface hairline rounded-xl p-4 space-y-2.5">
+                    <div class="flex items-start justify-between">
+                      <div>
+                        <div class="text-[13px] font-semibold text-zinc-200">${escapeHtml(g.name)}</div>
+                        <div class="text-[11px] text-zinc-500 num">${g.targetDate || 'مفتوح'}</div>
+                      </div>
+                      <div class="flex gap-0.5">
+                        <button data-edit-goal="${g.id}" class="p-1 text-zinc-500 hover:text-zinc-100"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                        <button data-del-goal="${g.id}" class="p-1 text-zinc-500 hover:text-red-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                      </div>
+                    </div>
+                    <div class="h-1.5 rounded-full bg-[#1a1a21] overflow-hidden">
+                      <div class="h-full progress-bar rounded-full" style="width:${Math.min(100, pct)}%; background:${g.color || '#10b981'}"></div>
+                    </div>
+                    <div class="flex justify-between text-[11px] num text-zinc-400">
+                      <span>${fmt(g.saved, false)} / ${fmt(g.target)}</span>
+                      <span>${pct.toFixed(0)}%</span>
+                    </div>
+                    ${monthly > 0 ? `<div class="text-[11px] text-zinc-500">المقترح: <span class="num text-zinc-300">${fmt(monthly)}/شهر</span></div>` : ''}
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('snapshotBtn').addEventListener('click', () => {
+        const cur = getCurrentMonthStr();
+        const entry = { month: cur, assets: m.totalAssets + m.totalReceivable, debts: m.totalOwed, net: m.netWorth };
+        const existing = state.netWorthHistory.find(h => h.month === cur);
+        if (existing) Object.assign(existing, entry);
+        else state.netWorthHistory.push(entry);
+        state.netWorthHistory.sort((a, b) => a.month.localeCompare(b.month));
+        saveState(); render(); showToast('تم تسجيل لقطة الثروة', 'success');
+      });
+      document.getElementById('addAssetBtn').addEventListener('click', () => openAssetModal());
+      el.querySelectorAll('[data-edit-asset]').forEach(b => b.addEventListener('click', () => openAssetModal(b.dataset.editAsset)));
+      el.querySelectorAll('[data-del-asset]').forEach(b => b.addEventListener('click', () => { state.assets = state.assets.filter(a => a.id !== b.dataset.delAsset); saveState(); render(); }));
+      document.getElementById('addGoalBtn').addEventListener('click', () => openGoalModal());
+      el.querySelectorAll('[data-edit-goal]').forEach(b => b.addEventListener('click', () => openGoalModal(b.dataset.editGoal)));
+      el.querySelectorAll('[data-del-goal]').forEach(b => b.addEventListener('click', () => { state.goals = state.goals.filter(g => g.id !== b.dataset.delGoal); saveState(); render(); }));
+
+      if (state.netWorthHistory.length > 0 && document.getElementById('nwChart')) {
+        const hist = [...state.netWorthHistory, { month: 'الآن', net: m.netWorth }];
+        charts.nw = new Chart(document.getElementById('nwChart'), {
+          type: 'line',
+          data: {
+            labels: hist.map(h => h.month),
+            datasets: [{
+              label: 'الثروة الصافية',
+              data: hist.map(h => h.net),
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16,185,129,0.08)',
+              fill: true,
+              tension: 0.3,
+              borderWidth: 2,
+              pointRadius: 3,
+              pointBackgroundColor: '#10b981'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: '#71717a', font: { family: 'IBM Plex Mono', size: 11 } }, grid: { display: false } },
+              y: { ticks: { color: '#71717a', font: { family: 'IBM Plex Mono', size: 11 } }, grid: { color: '#1c1c22' } }
+            }
+          }
+        });
+      }
+    }
+
+    // --- 4.6 AI ADVISOR ---
+    function buildFinancialContextText() {
+      const m = computeMonthMetrics(selectedMonth);
+      const debts = state.debts.map(d => `- ${d.direction === 'owed' ? 'دين عليك' : 'لك'}: ${d.name} (${d.creditor}), المتبقي ${fmt(d.remaining)}, قسط ${fmt(d.minPayment)}, فائدة ${d.rate || 0}%`).join('\n');
+      const cats = state.categories.map(c => `- ${c.name} (${c.group}): ${fmt(m.byCat[c.id] || 0)} من حد ${fmt(c.limit)}`).join('\n');
+      return `التاريخ: ${getTodayStr()} | الشهر: ${selectedMonth} | العملة: ${state.settings.currency}
+الدخل: ${fmt(m.income)} | الاستهلاك: ${fmt(m.consumption)} من حد ${fmt(m.monthlyLimit)} (${m.limitPercent.toFixed(1)}%)
+وتيرة الصرف مقابل الشهر: ${m.days.monthProgressPct.toFixed(0)}% مضى من الشهر | المتوقع نهاية الشهر: ${fmt(m.projectedMonthSpend)}
+الحد اليومي الآمن: ${fmt(m.safeDaily)} | مصروف آخر 7 أيام: ${fmt(m.weekExpenses)}
+الادخار والسداد: ${fmt(m.savedAndDebt)} (${m.savingsRate.toFixed(1)}%)
+الأصول: ${fmt(m.totalAssets)} | الديون عليك: ${fmt(m.totalOwed)} | المستحقات لك: ${fmt(m.totalReceivable)} | الثروة الصافية: ${fmt(m.netWorth)}
+الأظرف:\n${cats}\nالديون:\n${debts || 'لا توجد'}`;
+    }
+
+    async function callAI(userPrompt, systemRole) {
+      const apiKey = (state.settings.aiApiKey || '').trim();
+      if (!apiKey) return { text: buildOfflineResponse(userPrompt), offline: true };
+
+      if (state.settings.aiProvider === 'openai') {
+        const baseUrl = (state.settings.openaiBaseUrl || 'https://api.openai.com/v1').replace(/\/+$/, '');
+        const res = await fetch(`${baseUrl}/chat/completions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+          body: JSON.stringify({
+            model: state.settings.aiModel || 'gpt-4o-mini',
+            messages: [{ role: 'system', content: systemRole }, { role: 'user', content: userPrompt }],
+            temperature: 0.4
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        return { text: data.choices?.[0]?.message?.content || 'لا يوجد رد.', offline: false };
+      }
+
+      const model = state.settings.aiModel || 'gemini-3.5-flash-lite';
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemRole }] },
+          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+          generationConfig: { temperature: 0.4 }
+        })
+      });
+      if (!res.ok) throw new Error(`Gemini API ${res.status}`);
+      const data = await res.json();
+      return { text: data.candidates?.[0]?.content?.parts?.[0]?.text || 'لا يوجد رد.', offline: false };
+    }
+
+    function buildOfflineResponse(prompt) {
+      const m = computeMonthMetrics(selectedMonth);
+      const q = (prompt || '').toLowerCase();
+      const sortedCats = Object.entries(m.byCat).sort((a, b) => b[1] - a[1]);
+      const topCat = sortedCats[0];
+      const topName = topCat ? `${getCategory(topCat[0]).name} (${fmt(topCat[1])})` : 'لا يوجد بعد';
+      const debtOrder = computeDebtOrder(debtStrategy);
+      const firstDebt = debtOrder[0];
+
+      // 1) Smart purchase affordability check: extracts any number in the question
+      const numMatch = q.match(/(\d+(?:\.\d+)?)/);
+      if (/شراء|أشتري|اشتري|أدفع|ادفع|أستطيع|استطيع|أقدر|اقدر/.test(q) && numMatch) {
+        const price = Number(numMatch[1]);
+        const afterRem = m.remainingLimit - price;
+        const newDaily = afterRem > 0 ? afterRem / m.days.remaining : 0;
+        if (afterRem < 0) {
+          return `تقييم شراء بقيمة ${fmt(price)}:\n• لا أنصح حالياً: هذا الشراء سيجعلك تتجاوز حدك الأقصى الشهري بمقدار ${fmt(Math.abs(afterRem))}.\n• المتبقي حالياً ضمن حدك: ${fmt(m.remainingLimit)} فقط (${m.days.remaining} يوم متبقٍ).\n• بديل ذكي: أجّله للشهر القادم أو غطِّه بتخفيض بند الكماليات.`;
+        }
+        return `تقييم شراء بقيمة ${fmt(price)}:\n• ممكن ضمن الحد، لكنه سيستهلك ${((price / Math.max(1, m.monthlyLimit)) * 100).toFixed(1)}% من حدك الشهري.\n• سيتبقى لك: ${fmt(afterRem)} لنهاية الشهر.\n• سيتغير حدك اليومي الآمن من ${fmt(m.safeDaily)} إلى ${fmt(newDaily)}.`;
+      }
+
+      // 2) Weekly / general report & summary
+      if (/تقرير|ملخص|أسبوع|اسبوع/.test(q)) {
+        const status = m.limitPercent >= 100 ? 'تجاوزت الحد!' : m.velocityDelta > 5 ? 'إنفاق أسرع من وتيرة الشهر' : 'منضبط ضمن الوتيرة';
+        return `الملخص الذكي (${selectedMonth}):\n• الحالة: ${status} (استهلكت ${m.limitPercent.toFixed(1)}% ومضى ${m.days.monthProgressPct.toFixed(0)}% من الشهر).\n• مصروف آخر 7 أيام: ${fmt(m.weekExpenses)} | دخل الأسبوع: ${fmt(m.weekIncome)}\n• المتبقي من الحد: ${fmt(m.remainingLimit)} | الحد اليومي الآمن: ${fmt(m.safeDaily)}\n• التوقع لنهاية الشهر: ${fmt(m.projectedMonthSpend)}\n• أعلى بند صرف: ${topName}\n• الأظرف المتجاوزة: ${m.exceededCats.length ? m.exceededCats.map(c => c.name).join('، ') : 'لا يوجد'}\n• صافي الثروة: ${fmt(m.netWorth)} | الديون عليك: ${fmt(m.totalOwed)}\n• الأولوية: ${firstDebt ? `وجّه أي فائض لسداد «${firstDebt.name}» (${fmt(firstDebt.remaining)})` : 'عزّز صندوق الطوارئ.'}`;
+      }
+
+      // 3) Limit / safe-to-spend check
+      if (/حد|الحد|وصلت|باقي|متبقي|يومي|وتيرة|معدل/.test(q)) {
+        const verdict = m.remainingLimit < 0
+          ? `نعم، تجاوزت الحد الأقصى بمقدار ${fmt(Math.abs(m.remainingLimit))}.`
+          : m.limitPercent >= 80
+            ? `اقتربت جداً! استهلكت ${m.limitPercent.toFixed(1)}% ولم يتبقَّ سوى ${fmt(m.remainingLimit)}.`
+            : `أنت في الأمان. استهلكت ${m.limitPercent.toFixed(1)}% ومتبقٍ لك ${fmt(m.remainingLimit)}.`;
+        return `${verdict}\n• وتيرة الشهر: مضى ${m.days.monthProgressPct.toFixed(0)}% (${m.days.remaining} يوم متبقٍ).\n• حدك اليومي الآمن الآن: ${fmt(m.safeDaily)} (معدلك الفعلي: ${fmt(m.actualDaily)}/يوم).\n• التوقع لنهاية الشهر بهذا المعدل: ${fmt(m.projectedMonthSpend)}.`;
+      }
+
+      // 4) Debts analysis
+      if (/دين|ديون|قسط|أقساط|اقساط|سداد|سلفة/.test(q)) {
+        if (!debtOrder.length) return 'لا توجد ديون مسجلة عليك حالياً — وضعك ممتاز!';
+        const lines = debtOrder.map((d, i) => `${i + 1}. ${d.name} (${d.creditor}) — متبقٍ ${fmt(d.remaining)} · قسط ${fmt(d.minPayment)}`).join('\n');
+        return `تحليل الديون (طريقة ${debtStrategy === 'snowball' ? 'كرة الثلج — الأصغر أولاً' : 'الانهيار الجليدي — الأعلى فائدة'}):\n• الإجمالي عليك: ${fmt(m.totalOwed)} | أقساط دنيا: ${fmt(m.totalMonthlyMinDebt)}/شهر\n• مستحقات لك عند الغير: ${fmt(m.totalReceivable)}\nترتيب السداد المقترح:\n${lines}`;
+      }
+
+      // 5) Where does money go / leaks
+      if (/أين|وين|يذهب|يضيع|أعلى|اعلى|أكثر|اكثر|بند|صرف/.test(q)) {
+        const top3 = sortedCats.slice(0, 3).map(([id, val], i) => `${i + 1}. ${getCategory(id).name}: ${fmt(val)} (${((val / Math.max(1, m.allOutflow)) * 100).toFixed(0)}%)`).join('\n');
+        return `أكثر البنود استهلاكاً للمال هذا الشهر:\n${top3 || 'لا توجد مصروفات مسجلة بعد.'}\n• نسبة الكماليات: ${m.income > 0 ? ((m.byGroup.wants / m.income) * 100).toFixed(1) : 0}% من دخلك (الموصى به ≤ ${state.settings.ruleWants}%).`;
+      }
+
+      // 6) Wealth / savings
+      if (/ثرو|أصول|اصول|ادخار|توفير|هدف|أهداف/.test(q)) {
+        return `موقف الثروة والادخار:\n• الثروة الصافية: ${fmt(m.netWorth)}\n• إجمالي الأصول: ${fmt(m.totalAssets)} | لك عند الغير: ${fmt(m.totalReceivable)} | الديون عليك: ${fmt(m.totalOwed)}\n• الادخار والسداد هذا الشهر: ${fmt(m.savedAndDebt)} (${m.savingsRate.toFixed(1)}% من دخلك).`;
+      }
+
+      // Default smart summary
+      return `التحليل السريع لأرقامك:\n• المتبقي من الحد الشهري: ${fmt(m.remainingLimit)} (${m.limitPercent.toFixed(1)}% مستهلك)\n• الحد اليومي الآمن: ${fmt(m.safeDaily)}\n• أعلى بند صرف: ${topName}\n• الديون عليك: ${fmt(m.totalOwed)} | الثروة الصافية: ${fmt(m.netWorth)}\n\nجرّب سؤالي: «هل وصلت للحد؟»، «هل أشتري 400؟»، «ديوني»، أو «ملخص الأسبوع».`;
+    }
+
+    function renderAI(el) {
+      const hasKey = Boolean((state.settings.aiApiKey || '').trim());
+      el.innerHTML = `
+        <div class="space-y-4 animate-fade">
+          <div class="surface hairline rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-2 h-2 rounded-full ${hasKey ? 'bg-emerald-500' : 'bg-amber-400'}"></span>
+              <div>
+                <div class="text-sm font-medium text-zinc-100">${hasKey ? 'مفتاح API متصل' : 'وضع محلي (بدون مفتاح API)'}</div>
+                <div class="text-[11px] text-zinc-500 font-mono">${hasKey ? escapeHtml(state.settings.aiModel) : 'أضف مفتاح Gemini من الإعدادات'}</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="genWeeklyBtn" class="h-9 px-3.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-950 text-xs font-semibold">توليد التقرير الأسبوعي</button>
+              <button id="downloadIcsBtn" class="h-9 px-3 rounded-lg bg-[#18181f] hairline hover:border-zinc-500 text-xs text-zinc-200">تذكير أسبوعي (.ics)</button>
+            </div>
+          </div>
+
+          <div class="surface hairline rounded-xl overflow-hidden">
+            <div class="px-4 py-3 hairline-b flex items-center justify-between">
+              <span class="text-xs font-medium text-zinc-300">المستشار المالي (مرتبط بأرقامك الحالية)</span>
+              <button id="clearChatBtn" class="text-[11px] text-zinc-500 hover:text-zinc-200">مسح</button>
+            </div>
+            <div id="chatMessages" class="p-4 space-y-3 min-h-[240px] max-h-[420px] overflow-y-auto">
+              ${state.chatHistory.length === 0 ? `
+                <div class="py-10 text-center space-y-3">
+                  <p class="text-xs text-zinc-500">اسأل عن ديونك، حدك اليومي، أو قرار شراء:</p>
+                  <div class="flex flex-wrap justify-center gap-2">
+                    <button data-quick-q="أين يذهب أغلب مالي وكيف أضبط الحد الأقصى؟" class="text-xs px-3 py-1.5 rounded-md bg-[#16161b] hairline hover:border-zinc-600 text-zinc-300">تحليل الصرف</button>
+                    <button data-quick-q="ضع لي خطة مرتبة لسداد جميع ديوني بأسرع وقت" class="text-xs px-3 py-1.5 rounded-md bg-[#16161b] hairline hover:border-zinc-600 text-zinc-300">خطة الديون</button>
+                    <button data-quick-q="هل أستطيع شراء شيء بقيمة 500 الآن دون تجاوز حدي؟" class="text-xs px-3 py-1.5 rounded-md bg-[#16161b] hairline hover:border-zinc-600 text-zinc-300">فحص شراء 500</button>
+                  </div>
+                </div>
+              ` : state.chatHistory.map(msg => `
+                <div class="flex ${msg.role === 'user' ? 'justify-start' : 'justify-end'}">
+                  <div class="max-w-[88%] px-3.5 py-2.5 rounded-xl text-[13px] whitespace-pre-wrap leading-relaxed ${
+                    msg.role === 'user' ? 'bg-zinc-200 text-zinc-950 font-medium' : 'bg-[#17171d] hairline text-zinc-200'
+                  }">${escapeHtml(msg.text)}</div>
+                </div>`).join('')}
+            </div>
+            <form id="chatForm" class="p-2.5 hairline-t flex gap-2">
+              <input id="chatInput" type="text" placeholder="اكتب سؤالك..." class="flex-1 h-9 px-3 rounded-lg bg-[#16161b] text-xs text-zinc-100 placeholder:text-zinc-500 outline-none focus:ring-1 focus:ring-zinc-600" />
+              <button type="submit" id="chatSendBtn" class="h-9 px-4 rounded-lg bg-zinc-100 text-zinc-950 text-xs font-semibold shrink-0">إرسال</button>
+            </form>
+          </div>
+
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-medium text-zinc-500 uppercase tracking-wider">أرشيف التقارير الأسبوعية</h3>
+            ${state.reports.length === 0 ? `<div class="surface hairline rounded-xl p-6 text-center text-xs text-zinc-600">لا توجد تقارير محفوظة بعد</div>` : state.reports.map(r => `
+              <div class="surface hairline rounded-xl p-4 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="text-xs font-semibold text-zinc-200 num">${r.date} <span class="font-sans font-normal text-zinc-500">· ${r.offline ? 'محلي' : 'AI'}</span></div>
+                  <div class="flex gap-1.5">
+                    <button data-copy-report="${r.id}" class="px-2.5 py-1 rounded bg-[#18181f] hairline text-[11px] text-zinc-300">نسخ</button>
+                    <button data-del-report="${r.id}" class="p-1 text-zinc-500 hover:text-red-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                </div>
+                <div class="text-[13px] text-zinc-300 whitespace-pre-wrap leading-relaxed">${escapeHtml(r.text)}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+      `;
+
+      const msgBox = document.getElementById('chatMessages');
+      msgBox.scrollTop = msgBox.scrollHeight;
+
+      document.getElementById('genWeeklyBtn').addEventListener('click', async () => {
+        const btn = document.getElementById('genWeeklyBtn');
+        btn.disabled = true; btn.textContent = 'جاري التحليل...';
+        try {
+          const prompt = `اكتب تقريراً مالياً أسبوعياً عربياً موجزاً ومهنياً بناءً على هذه البيانات فقط:\n${buildFinancialContextText()}\n\nضمّن: حالة الحد الأقصى، وتيرة الصرف، أعلى البنود، أولوية الديون، و3 إجراءات عملية.`;
+          const res = await callAI(prompt, 'أنت محلل مالي شخصي دقيق ومختصر. لا تخترع أرقاماً.');
+          state.reports.unshift({ id: uid('rep'), date: getTodayStr(), text: res.text, offline: res.offline });
+          state.settings.lastReportDate = new Date().toISOString();
+          saveState(); renderAI(el); refreshIcons();
+          showToast('تم حفظ التقرير الأسبوعي', 'success');
+        } catch (err) {
+          showToast(err.message, 'error');
+          btn.disabled = false; btn.textContent = 'توليد التقرير الأسبوعي';
+        }
+      });
+
+      document.getElementById('downloadIcsBtn').addEventListener('click', () => {
+        const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Maali//AR','BEGIN:VEVENT',`UID:${uid('ics')}@maali`,'DTSTART:20261218T180000Z','DTEND:20261218T181500Z','RRULE:FREQ=WEEKLY;BYDAY=FR','SUMMARY:التقرير المالي الأسبوعي - مالي','END:VEVENT','END:VCALENDAR'].join('\r\n');
+        downloadFile('maali-weekly.ics', ics, 'text/calendar');
+        showToast('تم تحميل التذكير الأسبوعي', 'success');
+      });
+
+      document.getElementById('clearChatBtn').addEventListener('click', () => { state.chatHistory = []; saveState(); renderAI(el); refreshIcons(); });
+      el.querySelectorAll('[data-quick-q]').forEach(b => b.addEventListener('click', () => sendChatMessage(b.dataset.quickQ, el)));
+      document.getElementById('chatForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const inp = document.getElementById('chatInput');
+        if (!inp.value.trim()) return;
+        const q = inp.value.trim(); inp.value = '';
+        sendChatMessage(q, el);
+      });
+      el.querySelectorAll('[data-copy-report]').forEach(b => b.addEventListener('click', () => {
+        const rep = state.reports.find(r => r.id === b.dataset.copyReport);
+        if (rep) copyText(rep.text);
+      }));
+      el.querySelectorAll('[data-del-report]').forEach(b => b.addEventListener('click', () => {
+        state.reports = state.reports.filter(r => r.id !== b.dataset.delReport);
+        saveState(); renderAI(el); refreshIcons();
+      }));
+    }
+
+    async function sendChatMessage(text, container) {
+      state.chatHistory.push({ role: 'user', text });
+      saveState(); renderAI(container); refreshIcons();
+      const btn = document.getElementById('chatSendBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '...'; }
+      try {
+        const res = await callAI(`البيانات:\n${buildFinancialContextText()}\n\nالسؤال: ${text}`, 'أنت مستشار مالي شخصي دقيق ومختصر. أجب بأرقام المستخدم فقط.');
+        state.chatHistory.push({ role: 'assistant', text: res.text });
+        saveState();
+      } catch (err) {
+        state.chatHistory.push({ role: 'assistant', text: `خطأ: ${err.message}` });
+      }
+      renderAI(container); refreshIcons();
+    }
+
+    // --- 4.7 SETTINGS ---
+    function renderSettings(el) {
+      const s = state.settings;
+      el.innerHTML = `
+        <div class="space-y-4 animate-fade max-w-2xl">
+          <form id="settingsForm" class="surface hairline rounded-xl p-5 space-y-4">
+            <h3 class="text-sm font-semibold text-zinc-100 pb-2 hairline-b">إعدادات الميزانية والحدود</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] text-zinc-500 mb-1">العملة</label>
+                <input name="currency" value="${escapeHtml(s.currency)}" class="w-full h-9 px-3 rounded-lg bg-[#16161b] hairline text-sm text-zinc-100 outline-none focus:border-zinc-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-zinc-500 mb-1">الحد الأقصى للاستهلاك الشهري</label>
+                <input name="monthlyLimit" type="number" step="any" value="${s.monthlyLimit}" class="w-full h-9 px-3 rounded-lg bg-[#16161b] hairline text-sm num text-zinc-100 outline-none focus:border-zinc-500" />
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] text-zinc-500 mb-1">أساسيات %</label>
+                <input name="ruleNeeds" type="number" min="0" max="100" value="${s.ruleNeeds}" class="w-full h-9 px-3 rounded-lg bg-[#16161b] hairline text-sm num text-zinc-100 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-zinc-500 mb-1">كماليات %</label>
+                <input name="ruleWants" type="number" min="0" max="100" value="${s.ruleWants}" class="w-full h-9 px-3 rounded-lg bg-[#16161b] hairline text-sm num text-zinc-100 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-zinc-500 mb-1">ادخار/ديون %</label>
+                <input name="ruleSavings" type="number" min="0" max="100" value="${s.ruleSavings}" class="w-full h-9 px-3 rounded-lg bg-[#16161b] hairline text-sm num text-zinc-100 outline-none" />
+              </div>
+            </div>
+
+            <h3 class="text-sm font-semibold text-zinc-100 pb-2 pt-2 hairline-b">مفتاح الذكاء الاصطناعي (API)</h3>
+            <p class="text-[11px] text-zinc-500">يُحفظ المفتاح محلياً على جهازك فقط.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] text-zinc-500 mb-1">المزوّد</label>
+                <select name="aiProvider" id="aiProviderSelect" class="w-full h-9 px-3 rounded-lg bg-[#16161b] hairline text-xs text-zinc-100 outline-none">
+                  <option value="gemini" ${s.aiProvider === 'gemini' ? 'selected' : ''}>Google Gemini API</option>
+                  <option value="openai" ${s.aiProvider === 'openai' ? 'selected' : ''}>متوافق مع OpenAI</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-zinc-500 mb-1">النموذج</label>
+                <input name="aiModel" value="${escapeHtml(s.aiModel)}" dir="ltr" class="w-full h-9 px-3 rounded-lg bg-[#16161b] hairline text-xs font-mono text-zinc-100 outline-none" />
+              </div>
+            </div>
+            <div id="openaiUrlRow" class="${s.aiProvider === 'openai' ? '' : 'hidden'}">
+              <label class="block text-[11px] text-zinc-500 mb-1">Base URL</label>
+              <input name="openaiBaseUrl" value="${escapeHtml(s.openaiBaseUrl)}" dir="ltr" class="w-full h-9 px-3 rounded-lg bg-[#16161b] hairline text-xs font-mono text-zinc-100 outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-zinc-500 mb-1">API Key</label>
+              <input name="aiApiKey" type="password" value="${escapeHtml(s.aiApiKey)}" dir="ltr" placeholder="AIza..." class="w-full h-9 px-3 rounded-lg bg-[#16161b] hairline text-xs font-mono text-zinc-100 outline-none focus:border-zinc-500" />
+            </div>
+            <button type="submit" class="h-9 px-5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-950 text-xs font-semibold">حفظ التغييرات</button>
+          </form>
+
+          <div class="surface hairline rounded-xl p-5 space-y-3">
+            <h3 class="text-sm font-semibold text-zinc-100">النسخ الاحتياطي</h3>
+            <div class="flex flex-wrap gap-2">
+              <button id="exportJsonBtn" class="h-9 px-3.5 rounded-lg bg-[#18181f] hairline hover:border-zinc-500 text-xs text-zinc-200 font-medium">تصدير JSON</button>
+              <label class="cursor-pointer h-9 px-3.5 rounded-lg bg-[#18181f] hairline hover:border-zinc-500 text-xs text-zinc-200 font-medium inline-flex items-center">
+                <span>استيراد JSON</span>
+                <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+              <button id="resetSampleBtn" class="h-9 px-3.5 rounded-lg bg-transparent hairline hover:border-zinc-500 text-xs text-zinc-400">استعادة التجريبي</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('aiProviderSelect').addEventListener('change', e => {
+        document.getElementById('openaiUrlRow').classList.toggle('hidden', e.target.value !== 'openai');
+      });
+      document.getElementById('settingsForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const rN = Number(fd.get('ruleNeeds')) || 0;
+        const rW = Number(fd.get('ruleWants')) || 0;
+        const rS = Number(fd.get('ruleSavings')) || 0;
+        if (rN + rW + rS !== 100) { showToast('مجموع النسب يجب أن يساوي 100%', 'error'); return; }
+        Object.assign(state.settings, {
+          currency: (fd.get('currency') || 'د.ل').trim(),
+          monthlyLimit: Number(fd.get('monthlyLimit')) || 0,
+          ruleNeeds: rN, ruleWants: rW, ruleSavings: rS,
+          aiProvider: fd.get('aiProvider'),
+          aiModel: (fd.get('aiModel') || '').trim(),
+          openaiBaseUrl: (fd.get('openaiBaseUrl') || '').trim(),
+          aiApiKey: (fd.get('aiApiKey') || '').trim()
+        });
+        saveState(); showToast('تم الحفظ', 'success');
+      });
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        downloadFile(`maali-backup-${getTodayStr()}.json`, JSON.stringify(state, null, 2), 'application/json');
+        showToast('تم تصدير النسخة الاحتياطية', 'success');
+      });
+      document.getElementById('importJsonInput').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!Array.isArray(parsed.transactions)) throw new Error();
+            state = { ...buildSampleState(), ...parsed, settings: { ...buildSampleState().settings, ...(parsed.settings || {}), theme: 'dark' } };
+            saveState(); render(); showToast('تم الاستيراد بنجاح', 'success');
+          } catch { showToast('ملف JSON غير صالح', 'error'); }
+        };
+        reader.readAsText(file);
+      });
+      document.getElementById('resetSampleBtn').addEventListener('click', () => {
+        openConfirmModal('استعادة البيانات التجريبية؟', 'سيتم استبدال بياناتك الحالية بالبيانات التجريبية.', () => {
+          const keepKey = state.settings.aiApiKey;
+          state = buildSampleState();
+          state.settings.aiApiKey = keepKey;
+          saveState(); render(); showToast('تمت الاستعادة', 'success');
+        });
+      });
+    }
+
+    // =========================================================================
+    // 5. MODALS
+    // =========================================================================
+    function openModal(title, html, onMount) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalOverlay').classList.remove('hidden');
+      refreshIcons();
+      if (onMount) onMount(document.getElementById('modalBody'));
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.add('hidden');
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      openModal(title, `
+        <p class="text-xs text-zinc-400 mb-5 leading-relaxed">${escapeHtml(message)}</p>
+        <div class="flex gap-2 justify-end">
+          <button id="cancelConfirmBtn" class="h-9 px-4 rounded-lg bg-[#18181f] hairline text-xs text-zinc-200">إلغاء</button>
+          <button id="okConfirmBtn" class="h-9 px-4 rounded-lg bg-red-600 hover:bg-red-500 text-xs text-white font-semibold">تأكيد</button>
+        </div>
+      `, body => {
+        body.querySelector('#cancelConfirmBtn').addEventListener('click', closeModal);
+        body.querySelector('#okConfirmBtn').addEventListener('click', () => { closeModal(); onConfirm(); });
+      });
+    }
+
+    function openTxModal(editId = null) {
+      const tx = editId ? state.transactions.find(t => t.id === editId) : null;
+      const type = tx ? tx.type : 'expense';
+      const buildCatOpts = (tType, selectedId) => {
+        if (tType === 'income') {
+          return [['inc_salary','راتب شهري'],['inc_side','عمل حر / إضافي'],['inc_bonus','مكافأة / أرباح'],['inc_other','دخل آخر']]
+            .map(([id, name]) => `<option value="${id}" ${id === selectedId ? 'selected' : ''}>${name}</option>`).join('');
+        }
+        return state.categories.map(c => `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+      };
+
+      openModal(tx ? 'تعديل عملية' : 'عملية جديدة', `
+        <form id="txForm" class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-[#16161b] hairline">
+            <button type="button" data-txtype="expense" class="tx-type-btn h-8 rounded-md text-xs font-medium ${type === 'expense' ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-500'}">مصروف</button>
+            <button type="button" data-txtype="income" class="tx-type-btn h-8 rounded-md text-xs font-medium ${type === 'income' ? 'bg-zinc-800 text-emerald-400' : 'text-zinc-500'}">دخل</button>
+          </div>
+          <input type="hidden" name="type" id="txTypeHidden" value="${type}" />
+          <div>
+            <label class="block text-[11px] text-zinc-500 mb-1">المبلغ (${escapeHtml(state.settings.currency)})</label>
+            <input name="amount" type="number" step="any" min="0.01" required value="${tx ? tx.amount : ''}" class="w-full h-10 px-3 rounded-lg bg-[#16161b] hairline text-base font-semibold num text-zinc-100 outline-none focus:border-zinc-500" placeholder="0" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-500 mb-1">الوصف</label>
+            <input name="title" required value="${tx ? escapeHtml(tx.title) : ''}" class="w-full h-9 px-3 rounded-lg bg-[#16161b] hairline text-xs text-zinc-100 outline-none focus:border-zinc-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-zinc-500 mb-1">التصنيف</label>
+              <select name="categoryId" id="txCatSelect" class="w-full h-9 px-2.5 rounded-lg bg-[#16161b] hairline text-xs text-zinc-100 outline-none">${buildCatOpts(type, tx?.categoryId)}</select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-zinc-500 mb-1">التاريخ</label>
+              <input name="date" type="date" required value="${tx ? tx.date : getTodayStr()}" class="w-full h-9 px-2.5 rounded-lg bg-[#16161b] hairline text-xs num text-zinc-100 outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-500 mb-1">ملاحظة</label>
+            <input name="note" value="${tx ? escapeHtml(tx.note || '') : ''}" class="w-full h-9 px-3 rounded-lg bg-[#16161b] hairline text-xs text-zinc-100 outline-none" />
+          </div>
+          <button type="submit" class="w-full h-9 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-950 text-xs font-semibold">${tx ? 'حفظ' : 'إضافة'}</button>
+        </form>
+      `, body => {
+        body.querySelectorAll('.tx-type-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const nt = btn.dataset.txtype;
+            body.querySelector('#txTypeHidden').value = nt;
+            body.querySelectorAll('.tx-type-btn').forEach(b => {
+              const active = b.dataset.txtype === nt;
+              b.className = `tx-type-btn h-8 rounded-md text-xs font-medium ${active ? `bg-zinc-800 ${nt === 'income' ? 'text-emerald-400' : 'text-zinc-100'}` : 'text-zinc-500'}`;
+            });
+            body.querySelector('#txCatSelect').innerHTML = buildCatOpts(nt, '');
+          });
+        });
+        body.querySelector('#txForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const item = { id: tx ? tx.id : uid('tx'), type: fd.get('type'), amount: Number(fd.get('amount')), title: fd.get('title').trim(), categoryId: fd.get('categoryId'), date: fd.get('date'), note: (fd.get('note') || '').trim() };
+          if (tx) Object.assign(tx, item); else state.transactions.unshift(item);
+          selectedMonth = item.date.slice(0, 7);
+          saveState(); closeModal(); render(); showToast(tx ? 'تم التعديل' : 'تمت الإضافة', 'success');
+        });
+      });
+    }
+
+    function openCatModal(editId = null) {
+      const cat = editId ? state.categories.find(c => c.id === editId) : null;
+      openModal(cat ? 'تعديل الظرف' : 'ظرف جديد', `
+        <form id="catForm" class="space-y-3.5">
+          <div>
+            <label class="block text-[11px] text-zinc-500 mb-1">اسم الظرف</label>
+            <input name="name" required value="${cat ? escapeHtml(cat.name) : ''}" class="w-full h-9 px-3 rounded-lg bg-[#16161b] hairline text-xs text-zinc-100 outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-zinc-500 mb-1">المجموعة</label>
+              <select name="group" class="w-full h-9 px-2.5 rounded-lg bg-[#16161b] hairline text-xs text-zinc-100 outline-none">
+                <option value="needs" ${cat?.group === 'needs' ? 'selected' : ''}>أساسيات</option>
+                <option value="wants" ${cat?.group === 'wants' ? 'selected' : ''}>كماليات</option>
+                <option value="savings" ${cat?.group === 'savings' ? 'selected' : ''}>ادخار وديون</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-zinc-500 mb-1">الحد الشهري</label>
+              <input name="limit" type="number" step="any" min="0" required value="${cat ? cat.limit : 500}" class="w-full h-9 px-3 rounded-lg bg-[#16161b] hairline text-xs num text-zinc-100 outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-500 mb-1">اللون</label>
+            <input name="color" type="color" value="${cat ? cat.color : '#10b981'}" class="w-12 h-8 rounded bg-transparent cursor-pointer" />
+          </div>
+          <button type="submit" class="w-full h-9 rounded-lg bg-zinc-100 text-zinc-950 text-xs font-semibold">حفظ</button>
+        </form>
+      `, body => {
+        body.querySelector('#catForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const item = { id: cat ? cat.id : uid('cat'), name: fd.get('name').trim(), group: fd.get('group'), limit: Number(fd.get('limit')) || 0, color: fd.get('color') || '#10b981' };
+          if (cat) Object.assign(cat, item); else state.categories.push(item);
+          saveState(); closeModal(); render(); showToast('تم الحفظ', 'success');
+        });
+      });
+    }
+
+    function openDebtModal(editId = null) {
+      const d = editId ? state.debts.find(x => x.id === editId) : null;
+      openModal(d ? 'تعديل السجل' : 'إضافة دين / مستحق', `
+        <form id="debtForm" class="space-y-3">
+          <select name="direction" class="w-full h-9 px-2.5 rounded-lg bg-[#16161b] hairline text-xs text-zinc-100 outline-none">
+            <option value="owed" ${d?.direction !== 'receivable' ? 'selected' : ''}>دين عليك</option>
+            <option value="receivable" ${d?.direction === 'receivable' ? 'selected' : ''}>مال لك عند الغير</option>
+          </select>
+          <div class="grid grid-cols-2 gap-3">
+            <input name="name" required placeholder="اسم الدين" value="${d ? escapeHtml(d.name) : ''}" class="h-9 px-3 rounded-lg bg-[#16161b] hairline text-xs text-zinc-100 outline-none" />
+            <input name="creditor" required placeholder="الجهة / الشخص" value="${d ? escapeHtml(d.creditor) : ''}" class="h-9 px-3 rounded-lg bg-[#16161b] hairline text-xs text-zinc-100 outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <input name="total" type="number" step="any" required placeholder="الأصل" value="${d ? d.total : ''}" class="h-9 px-3 rounded-lg bg-[#16161b] hairline text-xs num text-zinc-100 outline-none" />
+            <input name="remaining" type="number" step="any" required placeholder="المتبقي" value="${d ? d.remaining : ''}" class="h-9 px-3 rounded-lg bg-[#16161b] hairline text-xs num text-zinc-100 outline-none" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <input name="minPayment" type="number" step="any" placeholder="قسط شهري" value="${d ? d.minPayment : 0}" class="h-9 px-2.5 rounded-lg bg-[#16161b] hairline text-xs num text-zinc-100 outline-none" />
+            <input name="rate" type="number" step="any" placeholder="فائدة %" value="${d ? d.rate : 0}" class="h-9 px-2.5 rounded-lg bg-[#16161b] hairline text-xs num text-zinc-100 outline-none" />
+            <input name="dueDate" placeholder="الاستحقاق" value="${d ? escapeHtml(d.dueDate || '') : ''}" class="h-9 px-2.5 rounded-lg bg-[#16161b] hairline text-xs text-zinc-100 outline-none" />
+          </div>
+          <button type="submit" class="w-full h-9 rounded-lg bg-zinc-100 text-zinc-950 text-xs font-semibold">حفظ</button>
+        </form>
+      `, body => {
+        body.querySelector('#debtForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const item = { id: d ? d.id : uid('debt'), direction: fd.get('direction'), name: fd.get('name').trim(), creditor: fd.get('creditor').trim(), total: Number(fd.get('total')) || 0, remaining: Number(fd.get('remaining')) || 0, minPayment: Number(fd.get('minPayment')) || 0, rate: Number(fd.get('rate')) || 0, dueDate: (fd.get('dueDate') || '').trim() };
+          if (d) Object.assign(d, item); else state.debts.push(item);
+          saveState(); closeModal(); render(); showToast('تم الحفظ', 'success');
+        });
+      });
+    }
+
+    function openDebtPaymentModal(debtId) {
+      const d = state.debts.find(x => x.id === debtId);
+      if (!d) return;
+      openModal(d.direction === 'owed' ? `سداد: ${d.name}` : `تحصيل: ${d.name}`, `
+        <form id="payDebtForm" class="space-y-3.5">
+          <div class="text-xs text-zinc-500">المتبقي: <span class="num text-zinc-200">${fmt(d.remaining)}</span></div>
+          <input name="amount" type="number" step="any" min="0.01" max="${d.remaining}" required value="${Math.min(d.remaining, d.minPayment || d.remaining)}" class="w-full h-10 px-3 rounded-lg bg-[#16161b] hairline text-base font-semibold num text-zinc-100 outline-none" />
+          <label class="flex items-center gap-2 text-xs text-zinc-400">
+            <input name="logTx" type="checkbox" checked />
+            <span>تسجيل في السجل الشهري تلقائياً</span>
+          </label>
+          <button type="submit" class="w-full h-9 rounded-lg bg-zinc-100 text-zinc-950 text-xs font-semibold">تأكيد الدفعة</button>
+        </form>
+      `, body => {
+        body.querySelector('#payDebtForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const amt = Number(fd.get('amount')) || 0;
+          d.remaining = Math.max(0, d.remaining - amt);
+          if (fd.get('logTx')) {
+            state.transactions.unshift({ id: uid('tx'), type: d.direction === 'owed' ? 'expense' : 'income', amount: amt, title: `${d.direction === 'owed' ? 'سداد' : 'تحصيل'}: ${d.name}`, categoryId: d.direction === 'owed' ? 'cat_debtpay' : 'inc_other', date: getTodayStr(), note: d.creditor });
+          }
+          saveState(); closeModal(); render(); showToast('تم التحديث', 'success');
+        });
+      });
+    }
+
+    function openAssetModal(editId = null) {
+      const a = editId ? state.assets.find(x => x.id === editId) : null;
+      openModal(a ? 'تعديل أصل' : 'أصل جديد', `
+        <form id="assetForm" class="space-y-3">
+          <input name="name" required placeholder="اسم الأصل" value="${a ? escapeHtml(a.name) : ''}" class="w-full h-9 px-3 rounded-lg bg-[#16161b] hairline text-xs text-zinc-100 outline-none" />
+          <div class="grid grid-cols-2 gap-3">
+            <select name="type" class="h-9 px-2.5 rounded-lg bg-[#16161b] hairline text-xs text-zinc-100 outline-none">
+              <option value="cash" ${a?.type === 'cash' ? 'selected' : ''}>كاش</option>
+              <option value="bank" ${a?.type === 'bank' ? 'selected' : ''}>حساب بنكي</option>
+              <option value="gold" ${a?.type === 'gold' ? 'selected' : ''}>ذهب</option>
+              <option value="savings" ${a?.type === 'savings' ? 'selected' : ''}>صندوق ادخار</option>
+              <option value="invest" ${a?.type === 'invest' ? 'selected' : ''}>استثمار</option>
+              <option value="property" ${a?.type === 'property' ? 'selected' : ''}>عقار / أصل</option>
+            </select>
+            <input name="value" type="number" step="any" min="0" required placeholder="القيمة" value="${a ? a.value : ''}" class="h-9 px-3 rounded-lg bg-[#16161b] hairline text-xs num text-zinc-100 outline-none" />
+          </div>
+          <button type="submit" class="w-full h-9 rounded-lg bg-zinc-100 text-zinc-950 text-xs font-semibold">حفظ</button>
+        </form>
+      `, body => {
+        body.querySelector('#assetForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const item = { id: a ? a.id : uid('ast'), name: fd.get('name').trim(), type: fd.get('type'), value: Number(fd.get('value')) || 0 };
+          if (a) Object.assign(a, item); else state.assets.push(item);
+          saveState(); closeModal(); render(); showToast('تم الحفظ', 'success');
+        });
+      });
+    }
+
+    function openGoalModal(editId = null) {
+      const g = editId ? state.goals.find(x => x.id === editId) : null;
+      openModal(g ? 'تعديل هدف' : 'هدف جديد', `
+        <form id="goalForm" class="space-y-3">
+          <input name="name" required placeholder="اسم الهدف" value="${g ? escapeHtml(g.name) : ''}" class="w-full h-9 px-3 rounded-lg bg-[#16161b] hairline text-xs text-zinc-100 outline-none" />
+          <div class="grid grid-cols-2 gap-3">
+            <input name="target" type="number" step="any" min="1" required placeholder="المستهدف" value="${g ? g.target : ''}" class="h-9 px-3 rounded-lg bg-[#16161b] hairline text-xs num text-zinc-100 outline-none" />
+            <input name="saved" type="number" step="any" min="0" required placeholder="المدخر" value="${g ? g.saved : 0}" class="h-9 px-3 rounded-lg bg-[#16161b] hairline text-xs num text-zinc-100 outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <input name="targetDate" type="date" value="${g ? (g.targetDate || '') : ''}" class="h-9 px-2.5 rounded-lg bg-[#16161b] hairline text-xs num text-zinc-100 outline-none" />
+            <input name="color" type="color" value="${g ? (g.color || '#10b981') : '#10b981'}" class="w-12 h-9 rounded bg-transparent cursor-pointer" />
+          </div>
+          <button type="submit" class="w-full h-9 rounded-lg bg-zinc-100 text-zinc-950 text-xs font-semibold">حفظ</button>
+        </form>
+      `, body => {
+        body.querySelector('#goalForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const item = { id: g ? g.id : uid('goal'), name: fd.get('name').trim(), target: Number(fd.get('target')) || 0, saved: Number(fd.get('saved')) || 0, targetDate: fd.get('targetDate') || '', color: fd.get('color') || '#10b981' };
+          if (g) Object.assign(g, item); else state.goals.push(item);
+          saveState(); closeModal(); render(); showToast('تم الحفظ', 'success');
+        });
+      });
+    }
+
+    // =========================================================================
+    // 6. UTILS & INIT
+    // =========================================================================
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportTransactionsCSV() {
+      const header = ['التاريخ', 'النوع', 'العنوان', 'التصنيف', 'المبلغ', 'ملاحظة'];
+      const rows = state.transactions.map(t => [t.date, t.type === 'income' ? 'دخل' : 'مصروف', `"${String(t.title || '').replace(/"/g, '""')}"`, `"${String(getCategory(t.categoryId).name).replace(/"/g, '""')}"`, t.amount, `"${String(t.note || '').replace(/"/g, '""')}"`].join(','));
+      downloadFile(`maali-transactions-${getTodayStr()}.csv`, '\uFEFF' + [header.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8;');
+      showToast('تم تصدير CSV', 'success');
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => showToast('تم النسخ', 'success')).catch(() => fallbackCopy(text));
+      else fallbackCopy(text);
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('تم النسخ', 'success'); } catch { showToast('تعذر النسخ', 'error'); }
+      document.body.removeChild(ta);
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.querySelectorAll('.mob-nav-btn').forEach(btn => btn.addEventListener('click', () => {
+      if (btn.dataset.tab === 'more') document.getElementById('moreDrawer').classList.remove('hidden');
+      else switchTab(btn.dataset.tab);
+    }));
+    document.querySelectorAll('[data-drawer-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.drawerTab)));
+    document.getElementById('closeMoreDrawer').addEventListener('click', () => document.getElementById('moreDrawer').classList.add('hidden'));
+    document.getElementById('moreDrawer').addEventListener('click', e => { if (e.target.id === 'moreDrawer') document.getElementById('moreDrawer').classList.add('hidden'); });
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('modalOverlay').addEventListener('click', e => { if (e.target.id === 'modalOverlay') closeModal(); });
+    document.getElementById('quickAddDesktop').addEventListener('click', () => openTxModal());
+    document.getElementById('quickAddMobile').addEventListener('click', () => openTxModal());
+    const qh = document.getElementById('quickAddHeader');
+    if (qh) qh.addEventListener('click', () => openTxModal());
+    document.getElementById('monthSelector').addEventListener('change', e => { selectedMonth = e.target.value; render(); });
+
+    // Side AI Assistant Drawer Logic
+    function renderAiDrawerMsgs() {
+      const box = document.getElementById('aiDrawerMsgs');
+      const modeEl = document.getElementById('aiDrawerMode');
+      if (!box) return;
+      const hasKey = Boolean((state.settings.aiApiKey || '').trim());
+      if (modeEl) modeEl.textContent = hasKey ? `Gemini / API متصل (${state.settings.aiModel})` : 'محرك ذكي محلي (فوري بدون مفتاح)';
+      if (state.chatHistory.length === 0) {
+        box.innerHTML = `<div class="p-3 rounded-lg bg-[#15151a] hairline text-zinc-400">مرحباً! أنا متصل مباشرة بأرقامك. اسألني أي وقت:<br>• هل وصلت للحد الأقصى؟<br>• هل أشتري شيء بـ 500؟<br>• ملخص الأسبوع / تحليل ديوني</div>`;
+        return;
+      }
+      box.innerHTML = state.chatHistory.map(msg => `
+        <div class="flex ${msg.role === 'user' ? 'justify-start' : 'justify-end'}">
+          <div class="max-w-[88%] px-3 py-2 rounded-xl whitespace-pre-wrap ${
+            msg.role === 'user' ? 'bg-zinc-200 text-zinc-950 font-medium' : 'bg-[#17171d] hairline text-zinc-200'
+          }">${escapeHtml(msg.text)}</div>
+        </div>`).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function askAiFromDrawer(text) {
+      if (!text.trim()) return;
+      state.chatHistory.push({ role: 'user', text: text.trim() });
+      saveState();
+      renderAiDrawerMsgs();
+      const sendBtn = document.getElementById('aiDrawerSend');
+      if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '...'; }
+      try {
+        const res = await callAI(`البيانات:\n${buildFinancialContextText()}\n\nالسؤال: ${text}`, 'أنت مساعد مالي شخصي دقيق ومختصر. أجب بأرقام المستخدم فقط.');
+        state.chatHistory.push({ role: 'assistant', text: res.text });
+        saveState();
+      } catch (err) {
+        state.chatHistory.push({ role: 'assistant', text: `تعذر الاتصال بـ API (${err.message}). التحليل المحلي البديل:\n${buildOfflineResponse(text)}` });
+      }
+      if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = 'إرسال'; }
+      renderAiDrawerMsgs();
+    }
+
+    document.getElementById('openAiDrawerBtn').addEventListener('click', () => {
+      document.getElementById('aiDrawerOverlay').classList.remove('hidden');
+      renderAiDrawerMsgs();
+      refreshIcons();
+    });
+    document.getElementById('closeAiDrawerBtn').addEventListener('click', () => {
+      document.getElementById('aiDrawerOverlay').classList.add('hidden');
+    });
+    document.getElementById('aiDrawerOverlay').addEventListener('click', e => {
+      if (e.target.id === 'aiDrawerOverlay') document.getElementById('aiDrawerOverlay').classList.add('hidden');
+    });
+    document.querySelectorAll('[data-drawer-q]').forEach(btn => {
+      btn.addEventListener('click', () => askAiFromDrawer(btn.dataset.drawerQ));
+    });
+    document.getElementById('aiDrawerForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('aiDrawerInput');
+      const q = inp.value; inp.value = '';
+      askAiFromDrawer(q);
+    });
+
+    render();
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
